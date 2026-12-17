@@ -1,0 +1,32 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        DUO.PARSER.CS
+Workflow Name:   WF.DUO.DAILY.CSTST
+Environment:     CSTST
+Agent:           LNXPROD01
+RunID:           1842957
+Start Time:      2027-01-15 06:30:00 EST
+End Time:        2027-01-15 06:30:12 EST
+Status:          ENDED_NOT_OK
+Return Code:     12
+==============================================================
+
+2027-01-15 06:30:01 INFO  Starting DUO Parser batch process
+2027-01-15 06:30:01 INFO  Configuration loaded from /opt/automic/config/duo_parser.cfg
+2027-01-15 06:30:02 INFO  Checking input directory /data/inbound/duo/
+2027-01-15 06:30:02 INFO  Looking for file pattern: duo_*.dat
+2027-01-15 06:30:03 WARNING  No files matching pattern duo_*.dat found in /data/inbound/duo/
+2027-01-15 06:30:04 ERROR  Required input file duo.dat not found at /data/inbound/duo/duo.dat
+2027-01-15 06:30:05 ERROR  File not found: /data/inbound/duo/duo.dat - cannot proceed with parsing
+2027-01-15 06:30:06 INFO  Checking alternate location /data/inbound/duo/archive/
+2027-01-15 06:30:07 WARNING  File also not found in archive location
+2027-01-15 06:30:08 ERROR  FATAL: Missing input file - DUO Parser cannot continue
+2027-01-15 06:30:09 INFO  Expected upstream transfer job: SFTP.DUO.PULL.CS
+2027-01-15 06:30:10 INFO  No transfer confirmation found for today
+2027-01-15 06:30:11 ERROR  Job DUO.PARSER.CS failed with return code 12
+2027-01-15 06:30:12 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

@@ -1,0 +1,43 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        PS.AE.GL.JEGEN.PROD
+Workflow Name:   WF.PS.FINANCIALS.NIGHTLY
+Environment:     FSPROD
+Agent:           LNXPROD03
+RunID:           1843892
+Start Time:      2027-01-15 22:00:00 EST
+End Time:        2027-01-15 22:15:33 EST
+Status:          ENDED_NOT_OK
+Return Code:     16
+==============================================================
+
+2027-01-15 22:00:01 INFO  Starting PeopleSoft Application Engine wrapper
+2027-01-15 22:00:02 INFO  Invoking psae -CT ORACLE -CD FSPRD -CO PSADMIN -CP PSADMIN -R 1 -AI GL_JEGEN -I 1
+2027-01-15 22:00:03 INFO  Process Instance: 9284756
+2027-01-15 22:00:04 INFO  Application Engine GL_JEGEN starting
+2027-01-15 22:00:05 INFO  Step 01: Validating journal parameters
+2027-01-15 22:00:10 INFO  Step 02: Reading GL business unit configuration
+2027-01-15 22:01:00 INFO  Step 03: Processing journal entries batch 1 of 12
+2027-01-15 22:03:00 INFO  Step 03: Processing journal entries batch 2 of 12
+2027-01-15 22:05:00 INFO  Step 03: Processing journal entries batch 3 of 12
+2027-01-15 22:07:00 INFO  Step 03: Processing journal entries batch 4 of 12
+2027-01-15 22:09:00 WARNING  Step 03: Slow query detected on PS_JRNL_LN table
+2027-01-15 22:10:00 ERROR  Application Engine error in step 03.GEN.S04
+2027-01-15 22:10:01 ERROR  SQL Error: ORA-00060: deadlock detected while waiting for resource
+2027-01-15 22:10:02 ERROR  PeopleSoft Application Engine failure: GL_JEGEN abended at step GEN.S04
+2027-01-15 22:10:03 ERROR  Process Instance 9284756 ended in error
+2027-01-15 22:10:04 INFO  Checking partial processing status
+2027-01-15 22:10:30 WARNING  4 of 12 journal batches completed before failure
+2027-01-15 22:10:31 WARNING  Partial processing detected - duplicate transaction risk on rerun
+2027-01-15 22:11:00 INFO  Process Scheduler status: Active
+2027-01-15 22:11:01 INFO  Database connectivity: OK
+2027-01-15 22:12:00 ERROR  PRCSINSTANCE=9284756 status set to Error
+2027-01-15 22:13:00 INFO  Downstream impact: PS.GL.POST.PROD, RPT.GL.TRIAL.PROD
+2027-01-15 22:14:00 WARNING  Recovery requires DBA review before rerun - potential deadlock recurrence
+2027-01-15 22:15:00 ERROR  PS.AE.GL.JEGEN.PROD failed with return code 16
+2027-01-15 22:15:33 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

@@ -1,0 +1,38 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        SFTP.PAYROLL.PULL.PROD
+Workflow Name:   WF.PAYROLL.DAILY.PROD
+Environment:     PROD
+Agent:           LNXPROD02
+RunID:           1843201
+Start Time:      2027-01-15 05:00:00 EST
+End Time:        2027-01-15 05:02:45 EST
+Status:          ENDED_NOT_OK
+Return Code:     8
+==============================================================
+
+2027-01-15 05:00:01 INFO  Starting SFTP Payroll Pull job
+2027-01-15 05:00:01 INFO  Configuration: source=sftp://xfer.vendor-payroll.example.com:22
+2027-01-15 05:00:02 INFO  Target directory: /data/inbound/payroll/
+2027-01-15 05:00:02 INFO  Attempting SFTP connection to xfer.vendor-payroll.example.com port 22
+2027-01-15 05:00:32 WARNING  SFTP connection attempt 1 of 3 timed out after 30 seconds
+2027-01-15 05:00:33 INFO  Retrying connection (attempt 2 of 3)
+2027-01-15 05:01:03 WARNING  SFTP connection attempt 2 of 3 timed out after 30 seconds
+2027-01-15 05:01:04 INFO  Retrying connection (attempt 3 of 3)
+2027-01-15 05:01:34 ERROR  SFTP connection attempt 3 of 3 failed: Connection timed out
+2027-01-15 05:01:35 ERROR  Connection refused by host xfer.vendor-payroll.example.com
+2027-01-15 05:01:36 ERROR  SFTP error: Unable to establish connection after 3 attempts
+2027-01-15 05:02:00 INFO  Checking network connectivity
+2027-01-15 05:02:10 WARNING  Host xfer.vendor-payroll.example.com not reachable via ping
+2027-01-15 05:02:30 ERROR  Network error: Host unreachable - xfer.vendor-payroll.example.com
+2027-01-15 05:02:40 ERROR  SFTP.PAYROLL.PULL.PROD failed with return code 8
+2027-01-15 05:02:41 INFO  Expected files: payroll_20270115.csv, payroll_20270115.ctl
+2027-01-15 05:02:42 INFO  Downstream dependent: PAYROLL.LOADER.PROD
+2027-01-15 05:02:43 WARNING  Downstream job PAYROLL.LOADER.PROD may be impacted
+2027-01-15 05:02:44 INFO  Notify: oncall-batch@example.com
+2027-01-15 05:02:45 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

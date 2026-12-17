@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[project]
+name = "opspilot-ai"
+version = "0.1.0"
+description = "Evidence-Grounded Agentic AI for Enterprise Production Incident Investigation"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.3",
+    "streamlit==1.41.1",
+    "httpx==0.28.1",
+    "python-multipart==0.0.20",
+    "aiofiles==24.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "pytest-asyncio==0.24.0",
+    "pytest-cov==6.0.0",
+    "ruff==0.8.4",
+]
+llm = [
+    "ollama==0.4.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "llm: Tests requiring Ollama",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
