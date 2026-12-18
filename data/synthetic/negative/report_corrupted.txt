@@ -1,0 +1,9 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+=============================
+Job Name:        CORR
+\x00\x00\x00\xff\xfe
+Status:    ÿøÿà
+Return Code:     abc_not_a_number
+2027-01 06:30:ERROR garbled line here
+END OF R

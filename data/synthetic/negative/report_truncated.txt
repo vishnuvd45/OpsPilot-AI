@@ -1,0 +1,16 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        ETL.TRUNC.TEST
+Workflow Name:   WF.ETL.DAILY
+Environment:     PROD
+RunID:           9999999
+Start Time:      2027-02-01 01:00:00 EST
+Status:          ENDED_NOT_OK
+Return Code:     12
+==============================================================
+
+2027-02-01 01:00:01 INFO  Starting ETL process
+2027-02-01 01:00:02 ERROR  Missing input file /data/inbound/trunc_test.dat
+2027-02-01 01:00:03 ERROR  File not found: /data/inbound
+[... truncated due to log rotation ...]
