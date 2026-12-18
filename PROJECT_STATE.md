@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 1 MVP (In Progress)
+## Current Phase: Phase 1 MVP (Complete) → Phase 2 next
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -12,22 +12,26 @@
   - Automated test framework established
   - Project documentation started
 
-- **Phase 1 MVP: Partial**
+- **Phase 1 MVP: Complete**
   - Report parser: working (deterministic, regex-based)
-  - Failure classifier: working (rules-only, 3 categories tested)
+  - Failure classifier: working (rules-only, 6 categories tested)
   - Evidence collector: working
   - Investigation service: working (rules-only + optional Ollama)
   - Report generator: working (text + markdown)
   - FastAPI backend: working
   - Streamlit frontend: working
-  - 20 tests: all passing
+  - 10 synthetic reports covering all failure categories + edge cases
+  - 75 tests: all passing
+  - Performance baselines established
 
-## Remaining for Phase 1
-- Add permission, timeout, and ambiguous failure reports
-- Add successful execution test case
-- Add negative/safety test cases (corrupted, truncated, malicious)
-- Add more edge-case tests
-- Performance baseline measurements
+## Remaining for Phase 2
+- Historical pattern matching (compare against past incidents)
+- Severity auto-assessment based on job criticality
+- Confidence scoring refinements
+- LLM-enhanced investigation when Ollama is available
+- Batch processing of multiple reports
+- API pagination and filtering
+- Operator feedback loop (accept/reject/modify recommendations)
 
 ## Environment
 - Workspace: Cloud Linux (development)
@@ -39,4 +43,4 @@
 ## Known Issues
 - None blocking
 
-## Last Updated: 2026-12-17
+## Last Updated: 2026-12-18

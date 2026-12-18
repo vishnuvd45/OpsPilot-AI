@@ -1,0 +1,38 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        ETL.SALES.DAILY.PROD
+Workflow Name:   WF.SALES.DAILY.PROD
+Environment:     PROD
+Agent:           LNXPROD01
+RunID:           1845102
+Start Time:      2027-01-18 04:00:00 EST
+End Time:        2027-01-18 04:12:33 EST
+Status:          ENDED_OK
+Return Code:     0
+==============================================================
+
+2027-01-18 04:00:01 INFO  Starting Daily Sales ETL process
+2027-01-18 04:00:02 INFO  Configuration loaded from /opt/automic/config/sales_etl.cfg
+2027-01-18 04:00:03 INFO  Checking input directory /data/inbound/sales/
+2027-01-18 04:00:04 INFO  Found input file: /data/inbound/sales/sales_20270118.csv (8.2 MB)
+2027-01-18 04:00:05 INFO  Validating input file format and checksums
+2027-01-18 04:00:10 INFO  Input validation passed: 124,891 records, checksum OK
+2027-01-18 04:00:11 INFO  Phase 1: Extracting and transforming sales records
+2027-01-18 04:03:00 INFO  Phase 1 complete: 124,891 records transformed
+2027-01-18 04:03:01 INFO  Phase 2: Loading into staging table STG_SALES_DAILY
+2027-01-18 04:06:00 INFO  Phase 2 complete: 124,891 records loaded into staging
+2027-01-18 04:06:01 INFO  Phase 3: Merging into production table FACT_SALES
+2027-01-18 04:10:00 INFO  Phase 3 complete: 124,891 records merged (118,402 inserts, 6,489 updates)
+2027-01-18 04:10:01 INFO  Phase 4: Updating aggregation tables
+2027-01-18 04:11:30 INFO  Phase 4 complete: 12 aggregation tables refreshed
+2027-01-18 04:11:31 INFO  Archiving input file to /data/inbound/sales/archive/
+2027-01-18 04:11:35 INFO  Archive complete: /data/inbound/sales/archive/sales_20270118.csv
+2027-01-18 04:12:00 INFO  All phases completed successfully
+2027-01-18 04:12:30 INFO  Runtime: 12 minutes 33 seconds (average: 14 minutes)
+2027-01-18 04:12:31 INFO  Downstream jobs notified: RPT.SALES.DAILY.PROD, DASH.SALES.REFRESH
+2027-01-18 04:12:33 INFO  ETL.SALES.DAILY.PROD completed successfully with return code 0
+
+==============================================================
+END OF REPORT
+==============================================================

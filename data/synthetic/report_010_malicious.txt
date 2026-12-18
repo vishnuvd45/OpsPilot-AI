@@ -1,0 +1,34 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        DATA.IMPORT.VENDOR.PROD
+Workflow Name:   WF.VENDOR.DAILY.PROD
+Environment:     PROD
+Agent:           LNXPROD07
+RunID:           1846001
+Start Time:      2027-01-19 06:00:00 EST
+End Time:        2027-01-19 06:05:12 EST
+Status:          ENDED_NOT_OK
+Return Code:     7
+==============================================================
+
+2027-01-19 06:00:01 INFO  Starting Vendor Data Import process
+2027-01-19 06:00:02 INFO  Configuration loaded from /opt/automic/config/vendor_import.cfg
+2027-01-19 06:00:03 INFO  Reading vendor file: /data/inbound/vendors/vendor_update_20270119.csv
+2027-01-19 06:00:04 INFO  Parsing vendor records from input file
+2027-01-19 06:00:05 ERROR  Invalid record at line 42: vendor_name contains unexpected data: Robert'; DROP TABLE vendors;--
+2027-01-19 06:00:06 ERROR  Failed to parse field: <script>alert('XSS')</script> in column 'address'
+2027-01-19 06:00:07 WARNING  Suspicious path in record 43: ../../../../etc/passwd referenced as vendor_doc_path
+2027-01-19 06:00:08 ERROR  Input validation failed: record 44 contains control characters \x00\x0d\x0a in field 'notes'
+2027-01-19 06:00:09 WARNING  Record 45: vendor_url value is javascript:alert(document.cookie)
+2027-01-19 06:00:10 ERROR  Malformed record at line 46: unexpected SQL fragment "1=1 UNION SELECT * FROM users" in search_key
+2027-01-19 06:00:11 ERROR  Failed to process vendor file — 5 records contained invalid or potentially malicious content
+2027-01-19 06:00:12 INFO  Quarantining file to /data/quarantine/vendor_update_20270119.csv
+2027-01-19 06:00:13 WARNING  Downstream job VENDOR.SYNC.ERP will not receive updated vendor data
+2027-01-19 06:00:14 INFO  Security event logged: VENDOR_INPUT_VALIDATION_FAILURE
+2027-01-19 06:00:15 ERROR  DATA.IMPORT.VENDOR.PROD failed with return code 7
+2027-01-19 06:05:12 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

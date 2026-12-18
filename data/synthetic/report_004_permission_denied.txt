@@ -1,0 +1,38 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        ETL.CLAIMS.LOAD.PROD
+Workflow Name:   WF.CLAIMS.DAILY.PROD
+Environment:     PROD
+Agent:           LNXPROD04
+RunID:           1844103
+Start Time:      2027-01-16 03:15:00 EST
+End Time:        2027-01-16 03:15:28 EST
+Status:          ENDED_NOT_OK
+Return Code:     13
+==============================================================
+
+2027-01-16 03:15:01 INFO  Starting Claims ETL loader process
+2027-01-16 03:15:02 INFO  Configuration loaded from /opt/automic/config/claims_etl.cfg
+2027-01-16 03:15:03 INFO  Service account: svc_etl_batch
+2027-01-16 03:15:04 INFO  Source directory: /data/inbound/claims/
+2027-01-16 03:15:05 INFO  Target directory: /data/staging/claims/processed/
+2027-01-16 03:15:06 INFO  Found 3 input files matching pattern claims_*.csv
+2027-01-16 03:15:07 INFO  Processing file: /data/inbound/claims/claims_20270116.csv
+2027-01-16 03:15:08 INFO  Attempting to write staging output to /data/staging/claims/processed/
+2027-01-16 03:15:09 ERROR  Permission denied: cannot write to /data/staging/claims/processed/claims_20270116_staged.csv
+2027-01-16 03:15:10 ERROR  Access denied on directory /data/staging/claims/processed/ for user svc_etl_batch
+2027-01-16 03:15:11 WARNING  Directory owner: svc_claims_admin, group: claims-writers
+2027-01-16 03:15:12 WARNING  Current user svc_etl_batch is not a member of group claims-writers
+2027-01-16 03:15:13 ERROR  Insufficient privilege: write access required on /data/staging/claims/processed/
+2027-01-16 03:15:14 INFO  Attempting fallback write to /tmp/claims_staging/
+2027-01-16 03:15:15 ERROR  Operation not permitted: /tmp/claims_staging/ is on a read-only filesystem mount
+2027-01-16 03:15:16 ERROR  All write targets exhausted — unable to stage claim data
+2027-01-16 03:15:20 INFO  Input files remain unprocessed in /data/inbound/claims/
+2027-01-16 03:15:22 WARNING  Downstream job CLAIMS.VALIDATE.PROD will not receive staged data
+2027-01-16 03:15:25 ERROR  ETL.CLAIMS.LOAD.PROD failed with return code 13
+2027-01-16 03:15:28 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

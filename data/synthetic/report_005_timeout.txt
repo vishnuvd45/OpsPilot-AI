@@ -1,0 +1,41 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        RPT.INVENTORY.RECON.PROD
+Workflow Name:   WF.INVENTORY.WEEKLY.PROD
+Environment:     PROD
+Agent:           LNXPROD05
+RunID:           1844587
+Start Time:      2027-01-17 01:00:00 EST
+End Time:        2027-01-17 05:00:05 EST
+Status:          ENDED_NOT_OK
+Return Code:     9
+==============================================================
+
+2027-01-17 01:00:01 INFO  Starting Inventory Reconciliation report
+2027-01-17 01:00:02 INFO  Configuration loaded from /opt/automic/config/inventory_recon.cfg
+2027-01-17 01:00:03 INFO  Maximum runtime configured: 14400 seconds (4 hours)
+2027-01-17 01:00:04 INFO  Connecting to warehouse database WHPROD01
+2027-01-17 01:00:06 INFO  Database connection established
+2027-01-17 01:00:10 INFO  Phase 1: Loading current inventory snapshot (2.4M SKUs)
+2027-01-17 01:15:00 INFO  Phase 1 complete: 2,431,892 SKUs loaded
+2027-01-17 01:15:01 INFO  Phase 2: Loading historical movement data (90-day window)
+2027-01-17 01:45:00 INFO  Phase 2 complete: 18,293,471 movement records loaded
+2027-01-17 01:45:02 INFO  Phase 3: Running reconciliation cross-join
+2027-01-17 02:30:00 INFO  Phase 3 progress: 25% complete
+2027-01-17 03:15:00 INFO  Phase 3 progress: 48% complete
+2027-01-17 03:15:01 WARNING  Query execution slower than expected — possible table lock contention
+2027-01-17 04:00:00 INFO  Phase 3 progress: 71% complete
+2027-01-17 04:00:01 WARNING  Approaching maximum runtime limit (75% elapsed)
+2027-01-17 04:45:00 WARNING  Phase 3 progress: 89% complete — estimated 40 minutes remaining
+2027-01-17 04:45:01 WARNING  Maximum runtime will be exceeded at current pace
+2027-01-17 05:00:00 ERROR  Maximum runtime exceeded: job ran for 14400 seconds (limit: 14400)
+2027-01-17 05:00:01 ERROR  Exceeded time limit — aborting reconciliation
+2027-01-17 05:00:02 ERROR  Timed out during Phase 3 reconciliation cross-join at 93% complete
+2027-01-17 05:00:03 WARNING  Partial results discarded — reconciliation must complete atomically
+2027-01-17 05:00:04 ERROR  RPT.INVENTORY.RECON.PROD failed with return code 9
+2027-01-17 05:00:05 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

@@ -1,0 +1,33 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        BATCH.GL.CLOSE.PROD
+Workflow Name:   WF.GL.MONTH☐☐☐☐
+Environmen????PROD
+Agent:           LNXPROD02
+RunID:           1845▒▒▒
+Start Time:      2027-01-18 20:00:00 EST
+End ÔÇ£TimeÔÇØ:        ??:??:?? ???
+Status:          ENDED_NOT_OK
+Return Code:     ÿÿ
+==============================================================
+
+2027-01-18 20:00:01 INFO  Starting General Ledger month-end close
+2027-01-18 20:00:02 INFO  Conf\x00\x00\x00guration loaded from /opt/automic/config/gl_close.cfg
+2027-01-18 20:00╠╠╠╠╠╠╠╠╠╠╠╠03 INFO  Phase 1: Validating open periods
+2027-01-18 20:00:04 INFO  Open period: JAN-2027, Ledger: ACTUALS
+\xff\xfe\x00\x00CORRUPTED BLOCK — BINARY DATA FOLLOWS
+\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR garbled binary content here
+2027-01-18 20:01:00 INFO  Phase 2: Processing subledger ent
+\x00\x00\x00\x00\x00NULL BYTES DETECTED\x00\x00\x00
+2027-01-18 20:03:00 WARNING  Data integrity ÔÇô check needed
+2027-01-18 20:05:00 ÈÒÒ╀╁  Unrecognizable control characters in stream
+2027-01-18 20:07:00 ERROR  ÔÇ£FAILEDÔÇØ Ôêê process aborted due to data corrupti\xc3\xb3n
+2027-01-18 20:07:01 ERROR  BATCH.GL.CLOSE.PROD failed with return code 99
+2027-01-18 20:07:02 INFO  Execution completed with errors
+
+=====REPORT INTEGRITY: CHECKSUM MISMATCH======
+Expected: a3f9c8b2  Actual: 00000000
+==============================================================
+END OF REPORT
+==============================================================

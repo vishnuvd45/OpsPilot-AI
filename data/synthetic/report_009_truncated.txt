@@ -1,0 +1,28 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        RPT.COMPLIANCE.AUDIT.PROD
+Workflow Name:   WF.COMPLIANCE.QUARTERLY.PROD
+Environment:     PROD
+Agent:           LNXPROD06
+RunID:           1845830
+Start Time:      2027-01-18 22:00:00 EST
+End Time:
+Status:          ACTIVE
+Return Code:
+==============================================================
+
+2027-01-18 22:00:01 INFO  Starting Quarterly Compliance Audit report
+2027-01-18 22:00:02 INFO  Configuration loaded from /opt/automic/config/compliance_audit.cfg
+2027-01-18 22:00:03 INFO  Report scope: Q4-2026 (October 1 through December 31)
+2027-01-18 22:00:04 INFO  Connecting to compliance database CMPLPROD01
+2027-01-18 22:00:06 INFO  Database connection established
+2027-01-18 22:00:10 INFO  Phase 1: Extracting transaction audit trail
+2027-01-18 22:05:00 INFO  Phase 1 progress: 1,250,000 of 8,400,000 transactions processed
+2027-01-18 22:10:00 INFO  Phase 1 progress: 2,500,000 of 8,400,000 transactions processed
+2027-01-18 22:15:00 INFO  Phase 1 progress: 3,750,000 of 8,400,000 transactions processed
+2027-01-18 22:20:00 INFO  Phase 1 progress: 5,000,000 of 8,400,000 transactions processed
+2027-01-18 22:25:00 WARNING  High memory utilization detected: 87% of allocated heap
+2027-01-18 22:30:00 INFO  Phase 1 progress: 6,250,000 of 8,400,000 transactions processed
+2027-01-18 22:35:00 INFO  Phase 1 progress: 7,500,000 of 8,400,000 transacti
+[end of partial report — log buffer overflow, remaining output truncated]
