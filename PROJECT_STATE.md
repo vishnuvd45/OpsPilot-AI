@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 1 MVP (Complete) → Phase 2 next
+## Current Phase: Phase 2 (In Progress)
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -24,13 +24,17 @@
   - 75 tests: all passing
   - Performance baselines established
 
+- **Phase 2 (Partial): In Progress**
+  - ✅ Severity auto-assessment based on job criticality, environment, error density
+  - ✅ Confidence scoring refinements (multi-factor: pattern density, specificity, metadata completeness, report quality, corroboration)
+  - ✅ Historical pattern matching (file-backed store, similarity scoring, recurrence detection)
+  - ✅ Batch processing of multiple reports
+  - ✅ API pagination and filtering (list/get investigations, filter by category/severity/job)
+  - ✅ History query endpoint
+  - ✅ 136 tests: all passing
+
 ## Remaining for Phase 2
-- Historical pattern matching (compare against past incidents)
-- Severity auto-assessment based on job criticality
-- Confidence scoring refinements
 - LLM-enhanced investigation when Ollama is available
-- Batch processing of multiple reports
-- API pagination and filtering
 - Operator feedback loop (accept/reject/modify recommendations)
 
 ## Environment
@@ -43,4 +47,4 @@
 ## Known Issues
 - None blocking
 
-## Last Updated: 2026-12-18
+## Last Updated: 2026-12-19

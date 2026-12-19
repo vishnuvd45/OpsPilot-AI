@@ -28,6 +28,7 @@ class ReportGenerator:
         lines.append(f"Environment: {result.environment or 'Unknown'}")
         lines.append(f"Execution Status: {result.execution_status}")
         lines.append(f"Failure Category: {result.failure_category.value}")
+        lines.append(f"Severity: {result.severity.value}")
         lines.append("")
 
         # Confirmed facts
@@ -86,6 +87,7 @@ class ReportGenerator:
         lines.append(f"**Investigation ID:** {result.investigation_id}  ")
         lines.append(f"**Analysis Mode:** {result.analysis_mode.value}  ")
         lines.append(f"**Failure Category:** {result.failure_category.value}  ")
+        lines.append(f"**Severity:** {result.severity.value}  ")
         lines.append(f"**Environment:** {result.environment or 'Unknown'}  ")
         lines.append("")
 

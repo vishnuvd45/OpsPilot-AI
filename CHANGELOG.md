@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.3.0] - 2026-12-19
+
+### Added
+- Severity auto-assessment module (`severity_assessor.py`)
+  - Deterministic severity based on failure category, job name criticality, environment, error density
+  - Recognizes critical business processes (payroll, billing, GL, compliance) and high-priority patterns (ETL, feeds, backups)
+  - Production environment detection escalates severity
+- Multi-factor confidence scoring (`confidence_scorer.py`)
+  - Six factors: pattern density, pattern specificity, metadata completeness, report quality, error clarity, corroboration
+  - Weighted overall score (0.0–1.0) mapped to confidence levels
+  - Root cause confidence always lower than classification confidence
+- Historical pattern matching (`history.py`)
+  - File-backed JSON store for past investigations
+  - Similarity scoring (job name, failure category, environment)
+  - Recurrence detection with automatic notes for repeat offenders
+  - Category frequency tracking
+- Batch investigation endpoint (`POST /api/v1/investigate/batch`)
+  - Process up to 20 reports per request
+  - Individual failures don't block the batch
+- API pagination and filtering
+  - `GET /api/v1/investigations` with page, page_size, category, severity, job_name filters
+  - `GET /api/v1/investigations/{id}` for single investigation lookup
+  - `GET /api/v1/history/patterns` for historical pattern queries
+- 48 new tests (136 total): severity, confidence, history, batch, Phase 2 integration
+
+### Changed
+- Investigation service upgraded to Phase 2 workflow (10-step → 13-step pipeline)
+- Report summary now includes severity level
+- API version bumped to 0.2.0
+- Confidence scores now use refined multi-factor assessment instead of simple match count
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

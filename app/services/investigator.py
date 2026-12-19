@@ -1,10 +1,14 @@
-"""Core investigation service — Phase 1 MVP workflow.
+"""Core investigation service — Phase 2 workflow.
 
-Workflow: Upload → Parse → Classify → Collect Evidence →
+Workflow: Upload → Parse → Classify → Assess Severity →
+         Score Confidence → Collect Evidence → Match History →
          Generate Explanation → Validate → Produce Summary
 
-Works in rules-only mode without Ollama.
-Supports local Qwen model when available.
+New in Phase 2:
+- Automatic severity assessment
+- Refined multi-factor confidence scoring
+- Historical pattern matching
+- Batch investigation support
 """
 
 from __future__ import annotations
@@ -12,9 +16,12 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 
+from app.classifiers.confidence_scorer import ConfidenceScorer
 from app.classifiers.failure_classifier import FailureClassifier
+from app.classifiers.severity_assessor import SeverityAssessor
 from app.evidence.collector import EvidenceCollector
 from app.models.llm_provider import LLMProvider, OllamaProvider, RulesOnlyProvider
 from app.models.schemas import (
@@ -28,9 +35,11 @@ from app.models.schemas import (
     InvestigationResult,
     InvestigationStatus,
     RecoveryReadiness,
+    Severity,
 )
 from app.parsers.report_parser import ReportParser
 from app.reporting.generator import ReportGenerator
+from app.services.history import HistoryStore
 
 logger = logging.getLogger(__name__)
 
@@ -138,13 +147,20 @@ _RULES_EXPLANATIONS: dict[FailureCategory, dict] = {
 
 
 class InvestigationService:
-    """Runs the Phase 1 investigation workflow."""
+    """Runs the Phase 2 investigation workflow."""
 
-    def __init__(self, llm_provider: Optional[LLMProvider] = None):
+    def __init__(
+        self,
+        llm_provider: Optional[LLMProvider] = None,
+        history_path: Optional[Path] = None,
+    ):
         self.parser = ReportParser()
         self.classifier = FailureClassifier()
+        self.severity_assessor = SeverityAssessor()
+        self.confidence_scorer = ConfidenceScorer()
         self.evidence_collector = EvidenceCollector()
         self.report_generator = ReportGenerator()
+        self.history = HistoryStore(path=history_path)
         self._llm = llm_provider
 
     async def _get_llm(self) -> LLMProvider:
@@ -169,10 +185,23 @@ class InvestigationService:
         # Step 2: Classify
         classification = self.classifier.classify(parsed)
 
-        # Step 3: Collect evidence
+        # Step 3: Assess severity (Phase 2)
+        severity, severity_reasons = self.severity_assessor.assess(parsed, classification)
+
+        # Step 4: Refined confidence scoring (Phase 2)
+        confidence_score = self.confidence_scorer.score(parsed, classification)
+
+        # Step 5: Collect evidence
         evidence = self.evidence_collector.collect_from_report(parsed)
 
-        # Step 4: Build confirmed facts
+        # Step 6: Historical pattern matching (Phase 2)
+        history_matches = self.history.find_matches(
+            job_name=parsed.job_name,
+            failure_category=classification.category,
+            environment=parsed.environment,
+        )
+
+        # Step 7: Build confirmed facts
         confirmed_facts = []
         if parsed.errors:
             error_ids = [e.id for e in evidence if e.line_number is not None]
@@ -188,20 +217,38 @@ class InvestigationService:
                 ConfirmedFact(
                     claim=(
                         f"Failure classified as {classification.category.value} "
-                        f"(confidence: {classification.confidence.value})."
+                        f"(confidence: {confidence_score.classification.value})."
                     ),
                     evidence_ids=[evidence[0].id] if evidence else [],
                 )
             )
 
-        # Step 5: Generate hypotheses
+        # Severity fact
+        if severity != Severity.INFORMATIONAL:
+            confirmed_facts.append(
+                ConfirmedFact(
+                    claim=f"Severity assessed as {severity.value}: {'; '.join(severity_reasons[:2])}.",
+                    evidence_ids=[evidence[0].id] if evidence else [],
+                )
+            )
+
+        # Historical pattern fact
+        if history_matches.recurrence_note:
+            confirmed_facts.append(
+                ConfirmedFact(
+                    claim=history_matches.recurrence_note,
+                    evidence_ids=[],
+                )
+            )
+
+        # Step 8: Generate hypotheses
         rules = _RULES_EXPLANATIONS.get(classification.category, _RULES_EXPLANATIONS[FailureCategory.UNKNOWN])
         hypotheses = [
             Hypothesis(
                 cause=rules["hypothesis"],
                 assessment=(
                     AssessmentLevel.PROBABLE
-                    if classification.confidence in (ConfidenceLevel.HIGH, ConfidenceLevel.MEDIUM)
+                    if confidence_score.classification in (ConfidenceLevel.HIGH, ConfidenceLevel.MEDIUM)
                     else AssessmentLevel.POSSIBLE
                 ),
                 supporting_evidence=[e.id for e in evidence if e.line_number is not None][:3],
@@ -210,7 +257,7 @@ class InvestigationService:
             )
         ]
 
-        # Step 6: Try LLM enhancement
+        # Step 9: Try LLM enhancement
         llm = await self._get_llm()
         analysis_mode = AnalysisMode.RULES_ONLY
         llm_explanation = None
@@ -234,7 +281,7 @@ class InvestigationService:
             if llm_explanation:
                 hypotheses[0].explanation = llm_explanation
 
-        # Step 7: Build result
+        # Step 10: Build result
         recommended_checks = rules["checks"]
         missing_evidence = rules["missing"]
 
@@ -246,14 +293,15 @@ class InvestigationService:
             execution_id=parsed.execution_id,
             execution_status=parsed.execution_status or "UNKNOWN",
             failure_category=classification.category,
+            severity=severity,
             analysis_mode=analysis_mode,
             confirmed_facts=confirmed_facts,
             evidence=evidence,
             hypotheses=hypotheses,
             missing_evidence=missing_evidence,
             confidence=ConfidenceAssessment(
-                classification=classification.confidence,
-                root_cause=ConfidenceLevel.INSUFFICIENT_EVIDENCE,
+                classification=confidence_score.classification,
+                root_cause=confidence_score.root_cause,
             ),
             recommended_checks=recommended_checks,
             recovery_readiness=RecoveryReadiness.NOT_ESTABLISHED,
@@ -262,10 +310,45 @@ class InvestigationService:
             created_at=now,
         )
 
-        # Step 8: Generate summary
+        # Step 11: Generate summary
         result.report_summary = self.report_generator.generate_summary(result)
 
-        # Step 9: Validate output
+        # Step 12: Validate output
         result.model_validate(result)
 
+        # Step 13: Record in history (Phase 2)
+        self.history.record(result)
+
         return result
+
+    async def investigate_batch(
+        self, reports: list[str]
+    ) -> list[InvestigationResult]:
+        """Process multiple reports and return results for each.
+
+        Each report is investigated independently. Failures in one
+        report do not block others.
+        """
+        results: list[InvestigationResult] = []
+        for report_text in reports:
+            try:
+                result = await self.investigate(report_text)
+                results.append(result)
+            except Exception as exc:
+                logger.error("Batch item failed: %s", exc)
+                # Create a minimal error result so the caller knows something failed
+                results.append(
+                    InvestigationResult(
+                        investigation_id=f"INV-ERROR-{uuid.uuid4().hex[:6]}",
+                        execution_status="ERROR",
+                        failure_category=FailureCategory.UNKNOWN,
+                        severity=Severity.UNASSESSED,
+                        confidence=ConfidenceAssessment(
+                            classification=ConfidenceLevel.INSUFFICIENT_EVIDENCE,
+                            root_cause=ConfidenceLevel.INSUFFICIENT_EVIDENCE,
+                        ),
+                        report_summary=f"Investigation failed: {exc}",
+                        created_at=datetime.now(timezone.utc),
+                    )
+                )
+        return results
