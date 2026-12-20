@@ -28,6 +28,10 @@
 **Decision:** Replace simple match-count confidence with a weighted six-factor model.
 **Reason:** Single-factor confidence was too coarse. The refined model considers pattern density, specificity, metadata completeness, report quality, error clarity, and corroboration to produce more accurate and explainable confidence levels.
 
+## D009: File-backed operator feedback
+**Decision:** Store operator feedback in a JSON file alongside the history store, applying corrections directly to the investigation result.
+**Reason:** Keeps the system self-contained with no external dependencies. Feedback is recorded per-investigation and aggregated for statistics. The accept/reject/modify/escalate model maps directly to common NOC workflows. Corrections update the investigation in place so downstream consumers always see the operator-verified result.
+
 ## D008: Deterministic severity assessment
 **Decision:** Assess severity using rules based on failure category, job name heuristics, and environment rather than requiring manual triage.
 **Reason:** Speeds up initial triage. Job name patterns (PAYROLL, BILLING, ETL) and production environment detection catch the most critical failures automatically. Human override remains possible.

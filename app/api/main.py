@@ -17,7 +17,13 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.models.schemas import FailureCategory
+from app.models.schemas import (
+    FailureCategory,
+    FeedbackAction,
+    OperatorFeedback,
+    Severity,
+)
+from app.services.feedback import FeedbackStore
 from app.services.investigator import InvestigationService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -28,6 +34,7 @@ MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
 MAX_BATCH_SIZE = 20
 
 investigator = InvestigationService()
+feedback_store = FeedbackStore()
 
 # In-memory investigation results cache for the listing endpoint
 _investigation_cache: dict[str, dict] = {}
@@ -43,7 +50,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpsPilot AI",
     description="Evidence-Grounded AI for Production Incident Investigation",
-    version="0.2.0",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -57,7 +64,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.2.0"}
+    return {"status": "ok", "version": "0.3.0"}
 
 
 @app.post("/api/v1/investigate")
@@ -108,6 +115,16 @@ async def investigate_text(body: dict):
 
 class BatchRequest(BaseModel):
     reports: list[str]
+
+
+class FeedbackRequest(BaseModel):
+    action: FeedbackAction
+    operator_id: Optional[str] = None
+    corrected_category: Optional[FailureCategory] = None
+    corrected_severity: Optional[Severity] = None
+    corrected_root_cause: Optional[str] = None
+    additional_recommendations: list[str] = []
+    notes: Optional[str] = None
 
 
 @app.post("/api/v1/investigate/batch")
@@ -209,3 +226,55 @@ async def get_history_patterns(
         failure_category=failure_cat,
     )
     return matches.to_dict()
+
+
+@app.post("/api/v1/investigations/{investigation_id}/feedback")
+async def submit_feedback(investigation_id: str, body: FeedbackRequest):
+    """Submit operator feedback on an investigation.
+
+    Actions:
+    - ACCEPT: Confirm classification is correct, close the investigation.
+    - REJECT: Mark classification as wrong, optionally provide corrections.
+    - MODIFY: Accept classification but refine details (severity, root cause).
+    - ESCALATE: Flag for senior review.
+    """
+    investigation = _investigation_cache.get(investigation_id)
+    if investigation is None:
+        raise HTTPException(status_code=404, detail="Investigation not found.")
+
+    feedback = OperatorFeedback(
+        feedback_id="",  # will be assigned by the store
+        investigation_id=investigation_id,
+        action=body.action,
+        operator_id=body.operator_id,
+        corrected_category=body.corrected_category,
+        corrected_severity=body.corrected_severity,
+        corrected_root_cause=body.corrected_root_cause,
+        additional_recommendations=body.additional_recommendations,
+        notes=body.notes,
+    )
+
+    updated = feedback_store.submit(feedback, investigation)
+    _investigation_cache[investigation_id] = updated
+    return updated
+
+
+@app.get("/api/v1/investigations/{investigation_id}/feedback")
+async def get_investigation_feedback(investigation_id: str):
+    """Get all feedback for an investigation."""
+    investigation = _investigation_cache.get(investigation_id)
+    if investigation is None:
+        raise HTTPException(status_code=404, detail="Investigation not found.")
+
+    feedback_records = feedback_store.get_feedback(investigation_id)
+    return {
+        "investigation_id": investigation_id,
+        "feedback": feedback_records,
+        "count": len(feedback_records),
+    }
+
+
+@app.get("/api/v1/feedback/stats")
+async def get_feedback_stats():
+    """Return aggregate feedback statistics."""
+    return feedback_store.get_stats()

@@ -61,6 +61,13 @@ ollama pull qwen2.5:latest
 - `GET /health` — Health check
 - `POST /api/v1/investigate` — Upload a report file
 - `POST /api/v1/investigate/text` — Submit report text directly
+- `POST /api/v1/investigate/batch` — Batch investigation (up to 20 reports)
+- `GET /api/v1/investigations` — List investigations (pagination + filtering)
+- `GET /api/v1/investigations/{id}` — Get a single investigation
+- `POST /api/v1/investigations/{id}/feedback` — Submit operator feedback
+- `GET /api/v1/investigations/{id}/feedback` — Get feedback for an investigation
+- `GET /api/v1/feedback/stats` — Feedback statistics
+- `GET /api/v1/history/patterns` — Query historical patterns
 
 ## Project Structure
 

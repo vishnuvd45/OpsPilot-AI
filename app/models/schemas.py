@@ -159,3 +159,40 @@ class InvestigationResult(BaseModel):
     status: InvestigationStatus = InvestigationStatus.AWAITING_OPERATOR_REVIEW
     report_summary: Optional[str] = None
     created_at: Optional[datetime] = None
+    operator_feedback: list["OperatorFeedback"] = Field(
+        default_factory=list, description="Operator feedback history"
+    )
+
+
+class FeedbackAction(str, Enum):
+    ACCEPT = "ACCEPT"
+    REJECT = "REJECT"
+    MODIFY = "MODIFY"
+    ESCALATE = "ESCALATE"
+
+
+class OperatorFeedback(BaseModel):
+    """Operator feedback on an investigation result."""
+
+    feedback_id: str = Field(description="Unique feedback identifier")
+    investigation_id: str = Field(description="Investigation this feedback applies to")
+    action: FeedbackAction
+    operator_id: Optional[str] = Field(
+        default=None, description="Operator identifier"
+    )
+    corrected_category: Optional[FailureCategory] = Field(
+        default=None, description="Corrected failure category (for REJECT/MODIFY)"
+    )
+    corrected_severity: Optional[Severity] = Field(
+        default=None, description="Corrected severity (for MODIFY)"
+    )
+    corrected_root_cause: Optional[str] = Field(
+        default=None, description="Corrected root cause explanation"
+    )
+    additional_recommendations: list[str] = Field(
+        default_factory=list, description="Extra recommendations from operator"
+    )
+    notes: Optional[str] = Field(
+        default=None, description="Free-text operator notes"
+    )
+    created_at: Optional[datetime] = None

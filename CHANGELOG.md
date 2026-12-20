@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- Operator feedback loop (`feedback.py`)
+  - Accept: confirm classification, close investigation
+  - Reject: correct classification/root cause/severity, close investigation
+  - Modify: refine severity, root cause, or recommendations, close investigation
+  - Escalate: flag for senior review
+  - Free-text operator notes on any action
+- Feedback persistence via file-backed JSON store (consistent with history pattern)
+- Feedback statistics endpoint (`GET /api/v1/feedback/stats`)
+  - Acceptance, rejection, modification, escalation rates
+  - Common category corrections tracking
+- New API endpoints:
+  - `POST /api/v1/investigations/{id}/feedback` — submit operator feedback
+  - `GET /api/v1/investigations/{id}/feedback` — get feedback for an investigation
+  - `GET /api/v1/feedback/stats` — aggregate feedback statistics
+- `OperatorFeedback` and `FeedbackAction` schema models
+- `operator_feedback` field on `InvestigationResult` for feedback history
+- 40 new tests (176 total): feedback service, API feedback endpoints
+
+### Changed
+- API version bumped to 0.3.0
+- Phase 2 marked complete
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

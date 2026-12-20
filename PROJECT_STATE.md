@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 2 (In Progress)
+## Current Phase: Phase 2 (Complete)
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -31,11 +31,14 @@
   - ✅ Batch processing of multiple reports
   - ✅ API pagination and filtering (list/get investigations, filter by category/severity/job)
   - ✅ History query endpoint
-  - ✅ 136 tests: all passing
+  - ✅ Operator feedback loop (accept/reject/modify/escalate investigations)
+  - ✅ Feedback persistence (file-backed JSON store)
+  - ✅ Feedback statistics endpoint (acceptance rate, common corrections)
+  - ✅ API version bumped to 0.3.0
+  - ✅ 176 tests: all passing
 
 ## Remaining for Phase 2
-- LLM-enhanced investigation when Ollama is available
-- Operator feedback loop (accept/reject/modify recommendations)
+- LLM-enhanced investigation when Ollama is available (deferred — requires Ollama runtime)
 
 ## Environment
 - Workspace: Cloud Linux (development)
@@ -47,4 +50,10 @@
 ## Known Issues
 - None blocking
 
-## Last Updated: 2026-12-19
+## Next Phase: Phase 3
+- Dashboard and reporting enhancements
+- Alert integration
+- Runbook automation (read-only)
+- Multi-report correlation
+
+## Last Updated: 2026-12-20
