@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.5.0] - 2026-12-21
+
+### Added
+- Multi-report correlation engine (`correlation.py`)
+  - Temporal proximity scoring (configurable 60-minute window)
+  - Shared infrastructure detection (job name, environment, workflow)
+  - Failure category matching with related-category awareness
+  - Error message token-overlap similarity
+  - Single-linkage clustering into correlation clusters
+  - File-backed JSON persistence
+- Alert integration service (`alerting.py`)
+  - Alert generation from investigation severity, recurrence, and correlation
+  - Configurable alert rules with severity thresholds
+  - Alert suppression for duplicate/flapping conditions (30-60 min windows)
+  - Alert lifecycle: OPEN → ACKNOWLEDGED → RESOLVED
+  - Alert statistics endpoint
+- New API endpoints (Phase 3):
+  - `POST /api/v1/correlate` — run correlation analysis
+  - `GET  /api/v1/correlations` — list correlation clusters
+  - `GET  /api/v1/correlations/{id}` — get a single cluster
+  - `GET  /api/v1/alerts` — list alerts with filters
+  - `GET  /api/v1/alerts/stats` — alert statistics
+  - `GET  /api/v1/alerts/{id}` — get a single alert
+  - `POST /api/v1/alerts/{id}/acknowledge` — acknowledge an alert
+  - `POST /api/v1/alerts/{id}/resolve` — resolve an alert
+- 81 new tests (257 total): correlation engine, alerting service, Phase 3 API
+
+### Changed
+- API version bumped to 0.4.0
+- Phase 3 work started
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

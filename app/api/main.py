@@ -1,10 +1,23 @@
-"""FastAPI application for OpsPilot AI — Phase 2.
+"""FastAPI application for OpsPilot AI — Phase 3.
 
-New endpoints:
+Endpoints:
+- POST /api/v1/investigate — single report investigation
+- POST /api/v1/investigate/text — investigate raw text
 - POST /api/v1/investigate/batch — batch investigation
 - GET  /api/v1/investigations — list investigations with pagination/filtering
 - GET  /api/v1/investigations/{id} — get a single investigation
 - GET  /api/v1/history/patterns — query historical patterns
+- POST /api/v1/investigations/{id}/feedback — submit operator feedback
+- GET  /api/v1/investigations/{id}/feedback — get feedback for an investigation
+- GET  /api/v1/feedback/stats — aggregate feedback statistics
+- POST /api/v1/correlate — run correlation analysis on cached investigations
+- GET  /api/v1/correlations — list correlation clusters
+- GET  /api/v1/correlations/{id} — get a single cluster
+- GET  /api/v1/alerts — list alerts
+- GET  /api/v1/alerts/{id} — get a single alert
+- POST /api/v1/alerts/{id}/acknowledge — acknowledge an alert
+- POST /api/v1/alerts/{id}/resolve — resolve an alert
+- GET  /api/v1/alerts/stats — alert statistics
 """
 
 from __future__ import annotations
@@ -23,6 +36,8 @@ from app.models.schemas import (
     OperatorFeedback,
     Severity,
 )
+from app.services.alerting import AlertManager, AlertSeverity, AlertStatus, AlertType
+from app.services.correlation import CorrelationEngine
 from app.services.feedback import FeedbackStore
 from app.services.investigator import InvestigationService
 
@@ -35,6 +50,8 @@ MAX_BATCH_SIZE = 20
 
 investigator = InvestigationService()
 feedback_store = FeedbackStore()
+correlation_engine = CorrelationEngine()
+alert_manager = AlertManager()
 
 # In-memory investigation results cache for the listing endpoint
 _investigation_cache: dict[str, dict] = {}
@@ -50,7 +67,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpsPilot AI",
     description="Evidence-Grounded AI for Production Incident Investigation",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=lifespan,
 )
 
@@ -64,7 +81,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.3.0"}
+    return {"status": "ok", "version": "0.4.0"}
 
 
 @app.post("/api/v1/investigate")
@@ -278,3 +295,140 @@ async def get_investigation_feedback(investigation_id: str):
 async def get_feedback_stats():
     """Return aggregate feedback statistics."""
     return feedback_store.get_stats()
+
+
+# ------------------------------------------------------------------
+# Phase 3: Correlation endpoints
+# ------------------------------------------------------------------
+
+
+@app.post("/api/v1/correlate")
+async def run_correlation():
+    """Run correlation analysis across all cached investigations.
+
+    Groups related failures into clusters based on temporal proximity,
+    shared infrastructure, failure categories, and error similarity.
+    """
+    investigations = list(_investigation_cache.values())
+    if len(investigations) < 2:
+        return {"clusters": [], "message": "Need at least 2 investigations to correlate."}
+
+    clusters = correlation_engine.correlate(investigations)
+
+    # Generate alerts for new clusters
+    alerts_generated = []
+    for cluster in clusters:
+        alert = alert_manager.evaluate_correlation(
+            cluster_id=cluster.cluster_id,
+            investigation_ids=cluster.investigation_ids,
+            max_severity=cluster.max_severity,
+            summary=cluster.summary,
+            environments=cluster.environments,
+        )
+        if alert:
+            alerts_generated.append(alert.alert_id)
+
+    return {
+        "clusters_found": len(clusters),
+        "clusters": [c.model_dump(mode="json") for c in clusters],
+        "alerts_generated": alerts_generated,
+    }
+
+
+@app.get("/api/v1/correlations")
+async def list_correlations():
+    """List all correlation clusters."""
+    clusters = correlation_engine.get_clusters()
+    return {
+        "total": len(clusters),
+        "clusters": clusters,
+    }
+
+
+@app.get("/api/v1/correlations/{cluster_id}")
+async def get_correlation(cluster_id: str):
+    """Get a single correlation cluster by ID."""
+    cluster = correlation_engine.get_cluster(cluster_id)
+    if cluster is None:
+        raise HTTPException(status_code=404, detail="Correlation cluster not found.")
+    return cluster
+
+
+# ------------------------------------------------------------------
+# Phase 3: Alert endpoints
+# ------------------------------------------------------------------
+
+
+@app.get("/api/v1/alerts")
+async def list_alerts(
+    status: Optional[str] = Query(None, description="Filter by status"),
+    severity: Optional[str] = Query(None, description="Filter by severity"),
+    alert_type: Optional[str] = Query(None, description="Filter by alert type"),
+    limit: int = Query(50, ge=1, le=200, description="Max results"),
+):
+    """List alerts with optional filters."""
+    a_status = None
+    if status:
+        try:
+            a_status = AlertStatus(status)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Invalid status: {status}")
+
+    a_severity = None
+    if severity:
+        try:
+            a_severity = AlertSeverity(severity)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Invalid severity: {severity}")
+
+    a_type = None
+    if alert_type:
+        try:
+            a_type = AlertType(alert_type)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=f"Invalid alert type: {alert_type}")
+
+    alerts = alert_manager.list_alerts(
+        status=a_status, severity=a_severity, alert_type=a_type, limit=limit,
+    )
+    return {"total": len(alerts), "alerts": alerts}
+
+
+@app.get("/api/v1/alerts/stats")
+async def get_alert_stats():
+    """Return aggregate alert statistics."""
+    return alert_manager.get_stats()
+
+
+@app.get("/api/v1/alerts/{alert_id}")
+async def get_alert(alert_id: str):
+    """Get a single alert by ID."""
+    alert = alert_manager.get_alert(alert_id)
+    if alert is None:
+        raise HTTPException(status_code=404, detail="Alert not found.")
+    return alert
+
+
+class AcknowledgeRequest(BaseModel):
+    operator_id: Optional[str] = None
+
+
+@app.post("/api/v1/alerts/{alert_id}/acknowledge")
+async def acknowledge_alert(alert_id: str, body: AcknowledgeRequest):
+    """Acknowledge an open alert."""
+    updated = alert_manager.acknowledge(alert_id, operator_id=body.operator_id)
+    if updated is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Alert not found or already resolved.",
+        )
+    return updated
+
+
+@app.post("/api/v1/alerts/{alert_id}/resolve")
+async def resolve_alert(alert_id: str):
+    """Resolve an alert."""
+    resolved = alert_manager.resolve(alert_id)
+    if resolved is None:
+        raise HTTPException(status_code=404, detail="Alert not found.")
+    return resolved

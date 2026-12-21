@@ -35,3 +35,11 @@
 ## D008: Deterministic severity assessment
 **Decision:** Assess severity using rules based on failure category, job name heuristics, and environment rather than requiring manual triage.
 **Reason:** Speeds up initial triage. Job name patterns (PAYROLL, BILLING, ETL) and production environment detection catch the most critical failures automatically. Human override remains possible.
+
+## D010: Multi-factor correlation scoring
+**Decision:** Correlate investigations using a weighted combination of temporal proximity, shared infrastructure, failure category, and error-message similarity, then cluster with single-linkage.
+**Reason:** No single signal reliably identifies related incidents. Temporal proximity catches cascading failures, infrastructure signals catch shared-root-cause outages, and category/error overlap catches pattern recurrence. Single-linkage clustering is simple, deterministic, and handles chains of related failures well.
+
+## D011: Alert suppression with time windows
+**Decision:** Suppress duplicate alerts of the same type and job for a configurable window (default 30-60 minutes) rather than generating one per investigation.
+**Reason:** High-frequency batch environments can produce many related failures in quick succession. Without suppression, the alert volume would overwhelm operators — the opposite of the system's goal. The window is configurable per rule to match different operational cadences.

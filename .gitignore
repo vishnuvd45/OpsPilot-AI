@@ -29,3 +29,5 @@ uploads/
 checkpoints/
 data/history.json
 data/feedback.json
+data/correlations.json
+data/alerts.json
