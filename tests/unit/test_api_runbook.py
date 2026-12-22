@@ -108,4 +108,4 @@ class TestRunbookEndpoints:
         """Health check should report updated version."""
         resp = client.get("/health")
         assert resp.status_code == 200
-        assert resp.json()["version"] == "0.6.0"
+        assert resp.json()["version"] == "0.7.0"

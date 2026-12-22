@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0] - 2026-12-22
+
+### Added
+- Authentication module with API key auth and SHA-256 key hashing (Phase 6)
+- RBAC with 3 roles (ADMIN, OPERATOR, VIEWER) and 16 granular permissions
+- User management: create, deactivate, list, generate API keys
+- FastAPI auth dependencies: get_current_user, require_permission factory
+- Prompt injection detection with 10 pattern matchers
+- Input sanitization: null byte and control character stripping
+- Token bucket rate limiter with per-key capacity
+- Security headers middleware (CSP, HSTS, X-Frame-Options, nosniff, etc.)
+- Dockerfile with non-root user, health check
+- docker-compose.yml: API + Frontend + Ollama services with volumes
+- .dockerignore for clean builds
+- 43 new tests: auth (16), security (16), API security integration (5), env setup (6)
+
+### Changed
+- API version bumped to 0.7.0
+- Investigate text endpoint now sanitizes input against prompt injection
+- All responses include security headers
+
 ## [0.9.0] - 2026-12-22
 
 ### Added

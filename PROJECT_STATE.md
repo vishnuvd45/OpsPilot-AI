@@ -93,8 +93,20 @@
   - ✅ Sidebar: quick stats (open alerts, total investigations)
   - ✅ 329 tests: all passing
 
+- **Phase 6: Complete**
+  - ✅ Authentication module (app/auth.py): API key auth, SHA-256 hashed keys
+  - ✅ RBAC: 3 roles (ADMIN, OPERATOR, VIEWER) with 16 granular permissions
+  - ✅ User management: create, deactivate, list users, generate API keys
+  - ✅ FastAPI dependencies: get_current_user, require_permission factory
+  - ✅ Auth toggle via OPSPILOT_AUTH_ENABLED env var (disabled by default)
+  - ✅ Security module (app/security.py): prompt injection detection (10 patterns)
+  - ✅ Input sanitization: null byte/control char stripping
+  - ✅ Rate limiter: token bucket algorithm, per-key limits
+  - ✅ Security headers middleware: 7 headers (CSP, HSTS, X-Frame-Options, etc.)
+  - ✅ Docker: Dockerfile, docker-compose.yml (API + Frontend + Ollama), .dockerignore
+  - ✅ 372 tests: all passing
+
 ## Next Steps
-- Phase 6: Auth, RBAC, security tests, Docker
 - Phase 7: Portfolio release, documentation, demo scenarios
 
-## Last Updated: 2026-12-22 (Phase 5 complete)
+## Last Updated: 2026-12-22 (Phase 6 complete)

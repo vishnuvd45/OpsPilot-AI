@@ -58,10 +58,12 @@ from app.validation import (
     validate_pagination,
 )
 from app.logging_config import setup_logging, get_logger
+from app.security import sanitize_report_input, RateLimiter, SECURITY_HEADERS
 
 setup_logging()
 logger = get_logger(__name__)
 metrics = get_metrics()
+rate_limiter = RateLimiter(capacity=60, refill_rate=1.0)
 
 ALLOWED_EXTENSIONS = {".txt", ".log", ".json"}
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -87,7 +89,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpsPilot AI",
     description="Evidence-Grounded AI for Production Incident Investigation",
-    version="0.6.0",
+    version="0.7.0",
     lifespan=lifespan,
 )
 
@@ -97,6 +99,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    """Add security headers to every response."""
+    response = await call_next(request)
+    for header, value in SECURITY_HEADERS.items():
+        response.headers[header] = value
+    return response
 
 
 @app.middleware("http")
@@ -136,7 +147,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.6.0"}
+    return {"status": "ok", "version": "0.7.0"}
 
 
 @app.get("/api/v1/metrics")
@@ -182,6 +193,15 @@ async def investigate_text(body: dict):
         validate_report_content(report_text)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+    # Sanitize against prompt injection
+    sanitization = sanitize_report_input(report_text)
+    if sanitization.injection_detected:
+        logger.warning(
+            "Prompt injection detected in text input: %s",
+            sanitization.warnings,
+        )
+    report_text = sanitization.cleaned_text
 
     try:
         result = await investigator.investigate(report_text)

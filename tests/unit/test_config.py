@@ -10,7 +10,7 @@ class TestAppConfig:
 
     def test_default_values(self):
         config = AppConfig()
-        assert config.version == "0.6.0"
+        assert config.version == "0.7.0"
         assert config.api.port == 8000
         assert config.api.debug is False
         assert config.llm.provider == "ollama"

@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: opspilot-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OPSPILOT_AUTH_ENABLED=false
+      - OPSPILOT_ADMIN_API_KEY=
+      - OPSPILOT_LLM_PROVIDER=ollama
+      - OPSPILOT_LLM_MODEL=qwen2.5:7b
+      - OPSPILOT_OLLAMA_URL=http://ollama:11434
+      - OPSPILOT_LOG_LEVEL=INFO
+      - OPSPILOT_LOG_FORMAT=json
+    volumes:
+      - opspilot-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build: .
+    container_name: opspilot-frontend
+    command: ["streamlit", "run", "frontend/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      - OPSPILOT_API_URL=http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: opspilot-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  opspilot-data:
+  ollama-models:
