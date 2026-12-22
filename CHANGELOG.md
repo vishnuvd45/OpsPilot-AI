@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.0] - 2026-12-22
+
+### Added
+- Enterprise dashboard rewrite (Phase 5) with 9-page navigation
+- Investigation page: 3 input modes (file upload, paste text, sample reports)
+- Investigation results: 6 tabs (Summary, Evidence, Root Cause, Runbook, Feedback, JSON)
+- Inline operator feedback submission from investigation results page
+- Dashboard: 5-metric header, category/severity/environment breakdowns, recent investigations table
+- History page: 3-filter system (category, severity, job name), detail view with sub-tabs
+- Alerts page: dual filters (status, severity), acknowledge/resolve actions
+- Feedback page: aggregate statistics, accuracy metrics, common corrections display
+- Metrics page: uptime display, counter summary, investigation timing, raw JSON export
+- Settings page: live configuration viewer (storage, LLM, API, correlation, alerts)
+- Custom CSS styling for metric cards, severity badges, status badges
+- Sidebar: live quick stats (open alerts count, total investigations)
+
+### Changed
+- Frontend rewritten from Phase 3 to Phase 5 architecture
+- Phase 5 marked complete
+
 ## [0.8.0] - 2026-12-22
 
 ### Added

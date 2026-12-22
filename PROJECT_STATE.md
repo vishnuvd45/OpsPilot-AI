@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 5 (Starting)
+## Current Phase: Phase 6 (Starting)
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -77,9 +77,24 @@
   - ✅ API version bumped to 0.6.0
   - ✅ 329 tests: all passing
 
+- **Phase 5: Complete**
+  - ✅ Enterprise dashboard rewrite (9-page navigation)
+  - ✅ Investigation page: 3-input modes (upload, paste, sample), 6-tab results (summary, evidence, root cause, runbook, feedback, JSON)
+  - ✅ Inline operator feedback submission from investigation results
+  - ✅ Dashboard: 5-metric header, category/severity/environment breakdowns, recent investigations table
+  - ✅ History: 3-filter system (category, severity, job name), detail/raw JSON tabs
+  - ✅ Alerts: status and severity filters, acknowledge/resolve actions
+  - ✅ Correlations: cluster details with link scores
+  - ✅ Runbooks: category filter, step-by-step display
+  - ✅ Feedback page: aggregate stats, accuracy metrics, common corrections
+  - ✅ Metrics page: uptime, counters, investigation timing, raw JSON export
+  - ✅ Settings page: live configuration display (storage, LLM, API, correlation, alerts)
+  - ✅ Custom CSS styling (metric cards, severity/status badges)
+  - ✅ Sidebar: quick stats (open alerts, total investigations)
+  - ✅ 329 tests: all passing
+
 ## Next Steps
-- Phase 5: Full enterprise UI
 - Phase 6: Auth, RBAC, security tests, Docker
 - Phase 7: Portfolio release, documentation, demo scenarios
 
-## Last Updated: 2026-12-22 (Phase 4 complete)
+## Last Updated: 2026-12-22 (Phase 5 complete)
