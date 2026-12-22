@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 3 (In Progress)
+## Current Phase: Phase 4 (Not Started)
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -36,7 +36,7 @@
   - ✅ Feedback statistics endpoint (acceptance rate, common corrections)
   - ✅ 176 tests: all passing
 
-- **Phase 3 (Partial): In Progress**
+- **Phase 3: Complete**
   - ✅ Multi-report correlation engine (temporal proximity, shared infrastructure, failure category, error similarity)
   - ✅ Single-linkage clustering with configurable thresholds
   - ✅ Correlation persistence (file-backed JSON store)
@@ -45,12 +45,11 @@
   - ✅ Alert suppression for duplicate/flapping conditions
   - ✅ Alert lifecycle: OPEN → ACKNOWLEDGED → RESOLVED
   - ✅ API endpoints: correlate, list/get correlations, list/get/ack/resolve alerts, alert stats
-  - ✅ API version bumped to 0.4.0
-  - ✅ 257 tests: all passing
-
-## Remaining for Phase 3
-- Dashboard and reporting enhancements (Streamlit dashboard updates)
-- Runbook automation (read-only runbook suggestions)
+  - ✅ Runbook automation service (8 runbooks covering all failure categories)
+  - ✅ Runbook API endpoints (list, get by category, suggest for investigation)
+  - ✅ Enhanced Streamlit dashboard (6-page navigation: Investigate, Dashboard, History, Alerts, Correlations, Runbooks)
+  - ✅ API version bumped to 0.5.0
+  - ✅ 279 tests: all passing
 
 ## Deferred
 - LLM-enhanced investigation when Ollama is available (requires Ollama runtime)
@@ -66,7 +65,9 @@
 - None blocking
 
 ## Next Steps
-- Phase 3 remaining: Dashboard enhancements, runbook automation
-- Phase 4: Production hardening, monitoring, documentation
+- Phase 4: Production hardening, monitoring, comprehensive documentation
+- Phase 5: Full enterprise UI
+- Phase 6: Auth, RBAC, security tests, Docker
+- Phase 7: Portfolio release, documentation, demo scenarios
 
-## Last Updated: 2026-12-21
+## Last Updated: 2026-12-22

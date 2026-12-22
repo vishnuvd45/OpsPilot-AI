@@ -18,6 +18,9 @@ Endpoints:
 - POST /api/v1/alerts/{id}/acknowledge — acknowledge an alert
 - POST /api/v1/alerts/{id}/resolve — resolve an alert
 - GET  /api/v1/alerts/stats — alert statistics
+- GET  /api/v1/runbooks — list all runbooks
+- GET  /api/v1/runbooks/{category} — get runbook for a failure category
+- POST /api/v1/runbooks/suggest/{investigation_id} — suggest runbook for an investigation
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ from app.services.alerting import AlertManager, AlertSeverity, AlertStatus, Aler
 from app.services.correlation import CorrelationEngine
 from app.services.feedback import FeedbackStore
 from app.services.investigator import InvestigationService
+from app.services.runbook import RunbookService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -52,6 +56,7 @@ investigator = InvestigationService()
 feedback_store = FeedbackStore()
 correlation_engine = CorrelationEngine()
 alert_manager = AlertManager()
+runbook_service = RunbookService()
 
 # In-memory investigation results cache for the listing endpoint
 _investigation_cache: dict[str, dict] = {}
@@ -67,7 +72,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpsPilot AI",
     description="Evidence-Grounded AI for Production Incident Investigation",
-    version="0.4.0",
+    version="0.5.0",
     lifespan=lifespan,
 )
 
@@ -81,7 +86,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.4.0"}
+    return {"status": "ok", "version": "0.5.0"}
 
 
 @app.post("/api/v1/investigate")
@@ -432,3 +437,80 @@ async def resolve_alert(alert_id: str):
     if resolved is None:
         raise HTTPException(status_code=404, detail="Alert not found.")
     return resolved
+
+
+# ------------------------------------------------------------------
+# Runbook endpoints
+# ------------------------------------------------------------------
+
+
+@app.get("/api/v1/runbooks")
+async def list_runbooks():
+    """List all available runbooks."""
+    return [rb.to_dict() for rb in runbook_service.list_runbooks()]
+
+
+@app.get("/api/v1/runbooks/{category}")
+async def get_runbook(category: str):
+    """Get the runbook for a specific failure category."""
+    try:
+        fc = FailureCategory(category)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown category: {category}. Valid: {[c.value for c in FailureCategory]}",
+        )
+    rb = runbook_service.get_runbook(fc)
+    if rb is None:
+        raise HTTPException(status_code=404, detail=f"No runbook for category: {category}")
+    return rb.to_dict()
+
+
+@app.post("/api/v1/runbooks/suggest/{investigation_id}")
+async def suggest_runbook(investigation_id: str):
+    """Suggest a runbook for a completed investigation."""
+    inv = _investigation_cache.get(investigation_id)
+    if inv is None:
+        raise HTTPException(status_code=404, detail="Investigation not found.")
+
+    # Reconstruct a minimal InvestigationResult for the suggestion
+    from app.models.schemas import (
+        AnalysisMode,
+        ConfidenceAssessment,
+        ConfidenceLevel,
+        Evidence,
+        InvestigationResult,
+        InvestigationStatus,
+        RecoveryReadiness,
+    )
+
+    result = InvestigationResult(
+        investigation_id=inv.get("investigation_id", investigation_id),
+        schema_version=inv.get("schema_version", "1.0"),
+        job_name=inv.get("job_name"),
+        workflow_name=inv.get("workflow_name"),
+        environment=inv.get("environment"),
+        failure_category=FailureCategory(inv.get("failure_category", "UNKNOWN")),
+        severity=Severity(inv.get("severity", "UNASSESSED")) if inv.get("severity") else Severity.UNASSESSED,
+        confidence=ConfidenceAssessment(
+            classification=ConfidenceLevel(inv.get("confidence", {}).get("classification", "MEDIUM")),
+            root_cause=ConfidenceLevel(inv.get("confidence", {}).get("root_cause", "MEDIUM")),
+        ),
+        evidence=[
+            Evidence(
+                id=e.get("id", "E000"),
+                source=e.get("source", e.get("source_type", "ORIGINAL_REPORT")),
+                observation=e.get("observation", ""),
+            )
+            for e in inv.get("evidence", [])[:5]
+        ],
+        hypotheses=[],
+        recommended_checks=inv.get("recommended_checks", []),
+        missing_evidence=inv.get("missing_evidence", []),
+        analysis_mode=AnalysisMode(inv.get("analysis_mode", "RULES_ONLY")),
+        status=InvestigationStatus(inv.get("status", "AWAITING_OPERATOR_REVIEW")),
+        recovery_readiness=RecoveryReadiness(inv.get("recovery_readiness", "NOT_ESTABLISHED")),
+    )
+
+    suggestion = runbook_service.suggest_for_investigation(result)
+    return suggestion.to_dict()

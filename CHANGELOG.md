@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.0] - 2026-12-22
+
+### Added
+- Runbook automation service (`app/services/runbook.py`)
+  - 8 runbooks covering all failure categories (RB-001 through RB-008)
+  - Structured steps with commands, expected outputs, escalation notes
+  - Relevance scoring based on investigation confidence and severity
+  - Context-aware suggestions for completed investigations
+- Runbook API endpoints:
+  - `GET  /api/v1/runbooks` — list all runbooks
+  - `GET  /api/v1/runbooks/{category}` — get runbook for a failure category
+  - `POST /api/v1/runbooks/suggest/{investigation_id}` — suggest runbook for investigation
+- Enhanced Streamlit dashboard (Phase 3 completion):
+  - 6-page navigation: Investigate, Dashboard, History, Alerts, Correlations, Runbooks
+  - Dashboard page with metrics, category/severity breakdowns, recent alerts
+  - History page with filtering by category and job name
+  - Alerts page with acknowledge/resolve actions
+  - Correlations page showing cluster details
+  - Runbooks page showing full runbook library
+- 22 new tests (279 total): runbook service, runbook API endpoints
+
+### Changed
+- API version bumped to 0.5.0
+- Phase 3 marked complete
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
