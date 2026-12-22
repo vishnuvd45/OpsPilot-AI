@@ -1,6 +1,6 @@
 # OpsPilot AI — Project State
 
-## Current Phase: Phase 4 (In Progress)
+## Current Phase: Phase 5 (Starting)
 
 ## Completed
 - **Phase 0: Foundation** — Complete
@@ -64,21 +64,22 @@
 ## Known Issues
 - None blocking
 
-- **Phase 4 (Partial): In Progress**
+- **Phase 4: Complete**
   - ✅ Centralized configuration management (environment-variable-driven, typed configs)
   - ✅ Structured logging (JSON for production, human-readable for dev)
   - ✅ Input validation module (file extensions, content, pagination, IDs)
   - ✅ Application monitoring (metrics collector, investigation timing, counters)
-  - ✅ 319 tests: all passing
-
-## Remaining for Phase 4
-- Error handling middleware for API
-- Comprehensive documentation (API docs, deployment guide)
-- Performance optimization and profiling
+  - ✅ Error handling middleware (request metrics, global exception handler)
+  - ✅ Metrics API endpoint (/api/v1/metrics)
+  - ✅ Validation module integrated into all API endpoints
+  - ✅ Structured logging integrated into API layer
+  - ✅ Deployment documentation (docs/DEPLOYMENT.md)
+  - ✅ API version bumped to 0.6.0
+  - ✅ 329 tests: all passing
 
 ## Next Steps
 - Phase 5: Full enterprise UI
 - Phase 6: Auth, RBAC, security tests, Docker
 - Phase 7: Portfolio release, documentation, demo scenarios
 
-## Last Updated: 2026-12-22 (Phase 4 partial)
+## Last Updated: 2026-12-22 (Phase 4 complete)

@@ -97,7 +97,7 @@ class AppConfig:
     api: APIConfig = field(default_factory=APIConfig)
     correlation: CorrelationConfig = field(default_factory=CorrelationConfig)
     alert: AlertConfig = field(default_factory=AlertConfig)
-    version: str = "0.5.0"
+    version: str = "0.6.0"
 
 
 # Singleton

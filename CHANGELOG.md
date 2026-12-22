@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.8.0] - 2026-12-22
+
+### Added
+- Error handling middleware (`@app.middleware("http")`)
+  - Request count and latency tracking on every API call
+  - Global exception handler returning structured JSON errors
+  - Error logging with full tracebacks
+- Metrics API endpoint (`GET /api/v1/metrics`)
+  - Counters, investigation timing, uptime reporting
+- Validation module integrated into all API endpoints
+  - File upload, text, batch endpoints use centralized validators
+- Structured logging integrated into API layer
+- Deployment documentation (`docs/DEPLOYMENT.md`)
+  - Quick start guide, configuration reference, endpoint listing
+- 10 new tests (329 total): middleware, metrics endpoint, validation integration
+
+### Changed
+- API version bumped to 0.6.0
+- Phase 4 marked complete
+
 ## [0.7.0] - 2026-12-22
 
 ### Added

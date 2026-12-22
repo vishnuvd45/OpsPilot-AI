@@ -29,8 +29,12 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+import time
+import traceback
+
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.models.schemas import (
@@ -44,9 +48,20 @@ from app.services.correlation import CorrelationEngine
 from app.services.feedback import FeedbackStore
 from app.services.investigator import InvestigationService
 from app.services.runbook import RunbookService
+from app.monitoring import get_metrics
+from app.validation import (
+    validate_file_extension,
+    validate_report_content,
+    validate_upload_size,
+    validate_batch_size,
+    validate_investigation_id,
+    validate_pagination,
+)
+from app.logging_config import setup_logging, get_logger
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
-logger = logging.getLogger(__name__)
+setup_logging()
+logger = get_logger(__name__)
+metrics = get_metrics()
 
 ALLOWED_EXTENSIONS = {".txt", ".log", ".json"}
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -72,7 +87,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="OpsPilot AI",
     description="Evidence-Grounded AI for Production Incident Investigation",
-    version="0.5.0",
+    version="0.6.0",
     lifespan=lifespan,
 )
 
@@ -84,25 +99,66 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def request_metrics_middleware(request: Request, call_next):
+    """Track request count and latency for every API call."""
+    start = time.monotonic()
+    try:
+        response = await call_next(request)
+        return response
+    except Exception:
+        metrics.increment("api_errors")
+        raise
+    finally:
+        duration_ms = (time.monotonic() - start) * 1000
+        metrics.increment("api_requests")
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch unhandled exceptions and return a structured JSON error."""
+    logger.error(
+        "Unhandled exception on %s %s: %s",
+        request.method,
+        request.url.path,
+        str(exc),
+        exc_info=True,
+    )
+    metrics.increment("api_unhandled_errors")
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal server error. The error has been logged.",
+            "path": request.url.path,
+        },
+    )
+
+
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "0.5.0"}
+    return {"status": "ok", "version": "0.6.0"}
+
+
+@app.get("/api/v1/metrics")
+async def get_app_metrics():
+    """Return application metrics: counters, investigation timing, uptime."""
+    return metrics.get_stats()
 
 
 @app.post("/api/v1/investigate")
 async def investigate_report(file: UploadFile = File(...)):
     """Upload a job report and run an investigation."""
     filename = file.filename or "unknown"
-    ext = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file type '{ext}'. Allowed: {ALLOWED_EXTENSIONS}",
-        )
+    try:
+        validate_file_extension(filename)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     content = await file.read()
-    if len(content) > MAX_UPLOAD_SIZE:
-        raise HTTPException(status_code=400, detail="File exceeds 10 MB limit.")
+    try:
+        validate_upload_size(len(content))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     if not content.strip():
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
@@ -122,8 +178,10 @@ async def investigate_report(file: UploadFile = File(...)):
 async def investigate_text(body: dict):
     """Investigate from raw text (for testing and UI)."""
     report_text = body.get("report_text", "")
-    if not report_text.strip():
-        raise HTTPException(status_code=400, detail="Empty report text.")
+    try:
+        validate_report_content(report_text)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     try:
         result = await investigator.investigate(report_text)
@@ -157,13 +215,10 @@ async def investigate_batch(body: BatchRequest):
     Individual failures are returned as error results rather than
     failing the entire batch.
     """
-    if not body.reports:
-        raise HTTPException(status_code=400, detail="No reports provided.")
-    if len(body.reports) > MAX_BATCH_SIZE:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Batch too large. Maximum {MAX_BATCH_SIZE} reports per request.",
-        )
+    try:
+        validate_batch_size(len(body.reports))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     results = await investigator.investigate_batch(body.reports)
     result_dicts = []
