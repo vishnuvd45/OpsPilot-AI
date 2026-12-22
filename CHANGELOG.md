@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.7.0] - 2026-12-22
+
+### Added
+- Centralized configuration management (`app/config.py`)
+  - Environment-variable-driven settings with typed dataclasses
+  - Storage, LLM, API, correlation, and alert configuration
+  - Singleton pattern with reset for testing
+- Structured logging (`app/logging_config.py`)
+  - JSON formatter for production, human-readable for development
+  - Namespaced loggers under `opspilot.*`
+  - Third-party logger suppression
+- Input validation module (`app/validation.py`)
+  - File extension, content, upload size, batch size validation
+  - Investigation ID and pagination parameter validation
+  - Descriptive error messages
+- Application monitoring (`app/monitoring.py`)
+  - Thread-safe metrics collector
+  - Investigation timing, success/failure counts, category breakdowns
+  - JSON export for external monitoring
+  - Uptime tracking
+- 40 new tests (319 total): config, validation, monitoring, logging
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
