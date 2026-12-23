@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- DNS resolution failure synthetic report (report_011_dns_failure.txt)
+- Cascading multi-failure synthetic report (report_012_cascading_failure.txt)
+- End-to-end integration test suite (tests/integration/test_end_to_end.py)
+  - Full investigation → feedback → correlate → alert lifecycle workflows
+  - Batch investigation and correlation tests
+  - Investigation filtering tests (category, severity, job_name)
+  - Runbook suggestion workflow tests
+  - DNS failure classification integration test
+  - Feedback stats aggregation tests
+  - Error handling tests (404 for missing investigations/feedback)
+- Report generator unit tests (tests/unit/test_report_generator.py)
+  - Text summary: header, job info, facts, hypotheses, confidence, missing evidence, recommendations
+  - Markdown report: title, metadata, observations, root cause, missing evidence, next steps
+  - Edge cases: minimal results, missing evidence refs, no LLM explanation
+- LLM provider unit tests (tests/unit/test_llm_provider.py)
+  - RulesOnlyProvider: availability, generate, model_name
+  - OllamaProvider: custom model/URL, graceful failure when unavailable
+- New report classification tests (tests/unit/test_new_reports.py)
+  - DNS failure report parsing and classification
+  - Cascading failure report parsing and multi-category detection
+
+### Changed
+- Test count: 372 → 433 (61 new tests)
+- Test coverage: 91% → 94% overall
+- Report generator coverage: 64% → 100%
+- LLM provider coverage: 62% → 85%
+- API endpoint coverage: 78% → 88%
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

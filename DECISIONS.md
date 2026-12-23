@@ -40,6 +40,10 @@
 **Decision:** Correlate investigations using a weighted combination of temporal proximity, shared infrastructure, failure category, and error-message similarity, then cluster with single-linkage.
 **Reason:** No single signal reliably identifies related incidents. Temporal proximity catches cascading failures, infrastructure signals catch shared-root-cause outages, and category/error overlap catches pattern recurrence. Single-linkage clustering is simple, deterministic, and handles chains of related failures well.
 
+## D012: Integration tests over unit tests for API validation
+**Decision:** Add end-to-end integration tests that exercise full workflows (investigate → feedback → correlate → alert lifecycle) rather than adding more isolated unit tests.
+**Reason:** Unit tests covered individual services well (91%), but no integration tests verified that the services worked together through the API. Integration tests catch serialization mismatches, missing cache population, and broken endpoint chains that unit tests miss. The cascading multi-failure report also tests the classifier's tie-breaking behavior in a realistic scenario.
+
 ## D011: Alert suppression with time windows
 **Decision:** Suppress duplicate alerts of the same type and job for a configurable window (default 30-60 minutes) rather than generating one per investigation.
 **Reason:** High-frequency batch environments can produce many related failures in quick succession. Without suppression, the alert volume would overwhelm operators — the opposite of the system's goal. The window is configurable per rule to match different operational cadences.

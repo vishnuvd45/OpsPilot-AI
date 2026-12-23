@@ -113,8 +113,21 @@
   - ✅ CHANGELOG.md: complete version history from 0.1.0 through 1.0.0
   - ✅ 372 tests: all passing
 
+- **Post-v1.0 Hardening (v1.1.0): Complete**
+  - ✅ DNS resolution failure synthetic report (report_011)
+  - ✅ Cascading multi-failure synthetic report (report_012)
+  - ✅ End-to-end integration test suite (16 tests covering full API workflows)
+  - ✅ Report generator unit tests (21 tests: text summary + markdown paths)
+  - ✅ LLM provider unit tests (7 tests: RulesOnly + OllamaProvider fallback)
+  - ✅ New report classification tests (17 tests: DNS + cascading failure)
+  - ✅ Test coverage improved: 91% → 94% overall
+  - ✅ Report generator coverage: 64% → 100%
+  - ✅ LLM provider coverage: 62% → 85%
+  - ✅ API coverage: 78% → 88%
+  - ✅ 433 tests: all passing
+
 ## Project Complete
 
-All 8 phases (0-7) delivered. System is production-ready with Docker deployment.
+All 8 phases (0-7) delivered plus post-v1.0 hardening. System is production-ready with Docker deployment.
 
-## Last Updated: 2026-12-22 (Phase 7 complete — v1.0.0)
+## Last Updated: 2026-12-23 (v1.1.0 — test hardening + new synthetic reports)

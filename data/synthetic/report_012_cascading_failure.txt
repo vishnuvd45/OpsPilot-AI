@@ -1,0 +1,39 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        BILLING.CONSOLIDATE.PROD
+Workflow Name:   WF.BILLING.MONTHLY.PROD
+Environment:     PROD
+Agent:           LNXPROD03
+RunID:           2101455
+Start Time:      2027-02-28 23:00:00 EST
+End Time:        2027-03-01 01:15:22 EST
+Status:          ENDED_NOT_OK
+Return Code:     16
+==============================================================
+
+2027-02-28 23:00:01 INFO  Starting Billing Consolidation job (monthly)
+2027-02-28 23:00:02 INFO  Configuration: input_dir=/data/billing/daily/ output=/data/billing/monthly/
+2027-02-28 23:00:03 INFO  Scanning input directory for daily billing files
+2027-02-28 23:00:04 INFO  Found 27 of 28 expected daily files
+2027-02-28 23:00:05 WARNING  Missing input file: /data/billing/daily/billing_20270215.csv
+2027-02-28 23:00:06 ERROR  File not found: /data/billing/daily/billing_20270215.csv
+2027-02-28 23:00:07 INFO  Proceeding with 27 available files (missing file flagged)
+2027-02-28 23:05:00 INFO  Processing file 1 of 27: billing_20270201.csv
+2027-02-28 23:30:00 INFO  Processing file 15 of 27: billing_20270216.csv
+2027-03-01 00:00:00 INFO  Processing file 22 of 27: billing_20270223.csv
+2027-03-01 00:15:00 INFO  Attempting to write consolidated output
+2027-03-01 00:15:01 ERROR  Permission denied: /data/billing/monthly/consolidated_202702.csv
+2027-03-01 00:15:02 ERROR  Access denied writing to output directory /data/billing/monthly/
+2027-03-01 00:15:03 INFO  Attempting alternate output path /data/billing/staging/
+2027-03-01 00:15:04 ERROR  Permission denied: /data/billing/staging/consolidated_202702.csv
+2027-03-01 00:15:10 ERROR  Insufficient privileges to write to any output location
+2027-03-01 00:15:15 ERROR  BILLING.CONSOLIDATE.PROD failed with return code 16
+2027-03-01 00:15:16 WARNING  Monthly billing consolidation incomplete
+2027-03-01 00:15:17 WARNING  Downstream job GL.POSTING.MONTHLY.PROD will not have billing data
+2027-03-01 00:15:18 INFO  Notify: oncall-finance@example.com, billing-team@example.com
+2027-03-01 01:15:22 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================

@@ -1,0 +1,36 @@
+==============================================================
+AUTOMIC JOB EXECUTION REPORT
+==============================================================
+Job Name:        ETL.CUSTOMER.SYNC.PROD
+Workflow Name:   WF.CRM.NIGHTLY.PROD
+Environment:     PROD
+Agent:           LNXPROD05
+RunID:           2095817
+Start Time:      2027-02-10 02:30:00 EST
+End Time:        2027-02-10 02:32:18 EST
+Status:          ENDED_NOT_OK
+Return Code:     12
+==============================================================
+
+2027-02-10 02:30:01 INFO  Starting ETL Customer Sync job
+2027-02-10 02:30:01 INFO  Configuration: source=https://api.crm-vendor.example.com/v2/customers
+2027-02-10 02:30:02 INFO  Target database: CUSTDB.PROD
+2027-02-10 02:30:02 INFO  Attempting API connection to api.crm-vendor.example.com
+2027-02-10 02:30:03 ERROR  DNS resolution failed for host api.crm-vendor.example.com
+2027-02-10 02:30:04 WARNING  Retrying DNS lookup (attempt 2 of 3)
+2027-02-10 02:30:14 ERROR  Could not resolve host: api.crm-vendor.example.com
+2027-02-10 02:30:15 WARNING  Retrying DNS lookup (attempt 3 of 3)
+2027-02-10 02:30:25 ERROR  Name resolution failed after 3 attempts for api.crm-vendor.example.com
+2027-02-10 02:30:26 ERROR  DNS lookup failure: NXDOMAIN - api.crm-vendor.example.com not found in DNS
+2027-02-10 02:31:00 INFO  Attempting fallback to secondary endpoint api-backup.crm-vendor.example.com
+2027-02-10 02:31:01 ERROR  DNS resolution failed for host api-backup.crm-vendor.example.com
+2027-02-10 02:31:30 ERROR  All endpoints exhausted - cannot establish connection
+2027-02-10 02:31:45 ERROR  ETL.CUSTOMER.SYNC.PROD failed with return code 12
+2027-02-10 02:31:46 INFO  Records synced: 0 of expected 15000
+2027-02-10 02:32:00 WARNING  Downstream job CUSTOMER.REPORT.PROD will not receive updated data
+2027-02-10 02:32:10 INFO  Notify: oncall-data@example.com
+2027-02-10 02:32:18 INFO  Execution completed with errors
+
+==============================================================
+END OF REPORT
+==============================================================
