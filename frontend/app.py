@@ -243,6 +243,48 @@ if page == "🔍 Investigate":
                 else:
                     st.error(f"🛑 Recovery Readiness: {readiness}")
 
+                # --- Actionable Remediation (diagnose + fix) ---
+                diag_checks = [c for c in result.recommended_checks if c.startswith("[DIAGNOSE]")]
+                fix_checks = [c for c in result.recommended_checks if c.startswith("[FIX]")]
+
+                if diag_checks or fix_checks:
+                    st.subheader("🔍 Diagnose — Run These Commands")
+                    for c in diag_checks:
+                        text = c.replace("[DIAGNOSE] ", "")
+                        # Split on " — " to separate command from explanation
+                        if " — " in text:
+                            cmd_part, desc_part = text.split(" — ", 1)
+                            st.code(cmd_part, language="bash")
+                            st.caption(desc_part)
+                        else:
+                            st.markdown(f"- {text}")
+
+                    st.subheader("🔧 Fix — Apply These Remediation Steps")
+                    for c in fix_checks:
+                        text = c.replace("[FIX] ", "")
+                        st.markdown(f"- {text}")
+                else:
+                    # Fallback: show checks as before
+                    if result.recommended_checks:
+                        st.subheader("Recommended Checks")
+                        for i, check in enumerate(result.recommended_checks, 1):
+                            st.markdown(f"{i}. {check}")
+
+                # --- Show matching runbook commands inline ---
+                try:
+                    from app.services.runbook import RunbookService
+                    rb_svc = RunbookService()
+                    rb_suggestion = rb_svc.suggest_for_investigation(result)
+                    if rb_suggestion and rb_suggestion.relevance_score > 0.3:
+                        st.subheader(f"📖 Runbook: {rb_suggestion.runbook.title}")
+                        for step in rb_suggestion.runbook.steps:
+                            with st.expander(f"Step {step.step_number}: {step.title}", expanded=False):
+                                st.markdown(step.description)
+                                if step.command:
+                                    st.code(step.command, language="bash")
+                except Exception:
+                    pass  # Runbook display is optional
+
             with tab_evidence:
                 st.subheader("Collected Evidence")
                 for ev in result.evidence:
@@ -269,10 +311,6 @@ if page == "🔍 Investigate":
                         st.info(f"Analysis: {h.explanation}")
                     if h.supporting_evidence:
                         st.caption(f"Supporting: {', '.join(h.supporting_evidence)}")
-
-                st.subheader("Recommended Checks")
-                for i, check in enumerate(result.recommended_checks, 1):
-                    st.markdown(f"{i}. {check}")
 
             with tab_runbook:
                 runbook_svc = get_runbook()
