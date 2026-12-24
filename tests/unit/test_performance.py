@@ -41,7 +41,7 @@ class TestParserPerformance:
     def test_parse_all_reports_within_threshold(self, parser):
         """Each report should parse in under 100ms."""
         for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-            text = report_file.read_text()
+            text = report_file.read_text(encoding="utf-8")
             start = time.perf_counter()
             parser.parse(text)
             elapsed = time.perf_counter() - start
@@ -71,7 +71,7 @@ class TestClassifierPerformance:
     def test_classify_all_reports_within_threshold(self, parser, classifier):
         """Each report should classify in under 50ms."""
         for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-            text = report_file.read_text()
+            text = report_file.read_text(encoding="utf-8")
             parsed = parser.parse(text)
             start = time.perf_counter()
             classifier.classify(parsed)
@@ -87,7 +87,7 @@ class TestInvestigationPerformance:
     async def test_investigate_all_reports_within_threshold(self, investigator):
         """Full investigation of each report should complete in under 500ms."""
         for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-            text = report_file.read_text()
+            text = report_file.read_text(encoding="utf-8")
             start = time.perf_counter()
             await investigator.investigate(text)
             elapsed = time.perf_counter() - start
@@ -101,7 +101,7 @@ class TestInvestigationPerformance:
         """Process all 10 reports sequentially in under 3 seconds."""
         reports = []
         for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-            reports.append(report_file.read_text())
+            reports.append(report_file.read_text(encoding="utf-8"))
 
         start = time.perf_counter()
         for text in reports:

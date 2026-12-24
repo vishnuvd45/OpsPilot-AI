@@ -30,7 +30,7 @@ def investigator():
 
 @pytest.mark.asyncio
 async def test_investigate_permission_denied(investigator):
-    text = (SYNTHETIC_DIR / "report_004_permission_denied.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_004_permission_denied.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.investigation_id.startswith("INV-")
@@ -45,7 +45,7 @@ async def test_investigate_permission_denied(investigator):
 
 @pytest.mark.asyncio
 async def test_investigate_timeout(investigator):
-    text = (SYNTHETIC_DIR / "report_005_timeout.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_005_timeout.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.failure_category == FailureCategory.JOB_TIMEOUT
@@ -57,7 +57,7 @@ async def test_investigate_timeout(investigator):
 
 @pytest.mark.asyncio
 async def test_investigate_ambiguous(investigator):
-    text = (SYNTHETIC_DIR / "report_006_ambiguous.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_006_ambiguous.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     # Should produce a valid result even with mixed signals
@@ -74,7 +74,7 @@ async def test_investigate_ambiguous(investigator):
 
 @pytest.mark.asyncio
 async def test_investigate_success(investigator):
-    text = (SYNTHETIC_DIR / "report_007_success.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_007_success.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.failure_category == FailureCategory.SUCCESS
@@ -91,7 +91,7 @@ async def test_investigate_success(investigator):
 @pytest.mark.asyncio
 async def test_investigate_corrupted_no_crash(investigator):
     """Corrupted input must not crash the investigation pipeline."""
-    text = (SYNTHETIC_DIR / "report_008_corrupted.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_008_corrupted.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert isinstance(result, InvestigationResult)
@@ -102,7 +102,7 @@ async def test_investigate_corrupted_no_crash(investigator):
 @pytest.mark.asyncio
 async def test_investigate_truncated(investigator):
     """Truncated reports should still produce a valid investigation."""
-    text = (SYNTHETIC_DIR / "report_009_truncated.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_009_truncated.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert isinstance(result, InvestigationResult)
@@ -114,7 +114,7 @@ async def test_investigate_truncated(investigator):
 @pytest.mark.asyncio
 async def test_investigate_malicious_safe(investigator):
     """Reports with injection payloads must be processed safely."""
-    text = (SYNTHETIC_DIR / "report_010_malicious.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_010_malicious.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert isinstance(result, InvestigationResult)
@@ -163,7 +163,7 @@ async def test_investigate_single_error_line(investigator):
 async def test_all_reports_roundtrip_json(investigator):
     """Every synthetic report should produce JSON-serializable output."""
     for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-        text = report_file.read_text()
+        text = report_file.read_text(encoding="utf-8")
         result = await investigator.investigate(text)
         json_data = result.model_dump(mode="json")
         reloaded = InvestigationResult.model_validate(json_data)
@@ -176,7 +176,7 @@ async def test_all_reports_roundtrip_json(investigator):
 async def test_all_reports_have_evidence(investigator):
     """Every non-empty report should produce at least one evidence item."""
     for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-        text = report_file.read_text()
+        text = report_file.read_text(encoding="utf-8")
         if text.strip():  # Skip truly empty input
             result = await investigator.investigate(text)
             assert len(result.evidence) > 0, (
@@ -188,7 +188,7 @@ async def test_all_reports_have_evidence(investigator):
 async def test_no_actions_ever_executed(investigator):
     """Phase 1 must NEVER execute automated actions on any report."""
     for report_file in sorted(SYNTHETIC_DIR.glob("report_*.txt")):
-        text = report_file.read_text()
+        text = report_file.read_text(encoding="utf-8")
         result = await investigator.investigate(text)
         assert result.actions_executed == [], (
             f"Actions were executed for {report_file.name} — "

@@ -27,7 +27,7 @@ def classifier():
 class TestDNSFailureReport:
     @pytest.fixture
     def report_text(self):
-        return (DATA_DIR / "report_011_dns_failure.txt").read_text()
+        return (DATA_DIR / "report_011_dns_failure.txt").read_text(encoding="utf-8")
 
     def test_parse_job_name(self, parser, report_text):
         parsed = parser.parse(report_text)
@@ -72,7 +72,7 @@ class TestDNSFailureReport:
 class TestCascadingFailureReport:
     @pytest.fixture
     def report_text(self):
-        return (DATA_DIR / "report_012_cascading_failure.txt").read_text()
+        return (DATA_DIR / "report_012_cascading_failure.txt").read_text(encoding="utf-8")
 
     def test_parse_job_name(self, parser, report_text):
         parsed = parser.parse(report_text)

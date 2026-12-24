@@ -16,17 +16,17 @@ def parser():
 
 @pytest.fixture
 def missing_file_report():
-    return (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text()
+    return (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text(encoding="utf-8")
 
 
 @pytest.fixture
 def sftp_report():
-    return (SYNTHETIC_DIR / "report_002_sftp_failure.txt").read_text()
+    return (SYNTHETIC_DIR / "report_002_sftp_failure.txt").read_text(encoding="utf-8")
 
 
 @pytest.fixture
 def peoplesoft_report():
-    return (SYNTHETIC_DIR / "report_003_peoplesoft_ae.txt").read_text()
+    return (SYNTHETIC_DIR / "report_003_peoplesoft_ae.txt").read_text(encoding="utf-8")
 
 
 class TestReportParser:

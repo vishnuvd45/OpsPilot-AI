@@ -36,14 +36,14 @@ def investigator():
 class TestCorruptedInput:
     def test_parse_corrupted_report(self, parser):
         """Corrupted/garbled input must not crash the parser."""
-        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text()
+        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text(encoding="utf-8")
         report = parser.parse(text)
         # Should parse without raising — may have partial results
         assert report.is_empty is False
         assert report.total_lines > 0
 
     def test_classify_corrupted_report(self, classifier, parser):
-        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text()
+        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text(encoding="utf-8")
         report = parser.parse(text)
         result = classifier.classify(report)
         # Should not crash; classification is UNKNOWN or any valid category
@@ -51,7 +51,7 @@ class TestCorruptedInput:
 
     @pytest.mark.asyncio
     async def test_investigate_corrupted_report(self, investigator):
-        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text()
+        text = (NEGATIVE_DIR / "report_corrupted.txt").read_text(encoding="utf-8")
         result = await investigator.investigate(text)
         assert result.investigation_id.startswith("INV-")
         assert result.schema_version == "1.0"
@@ -59,14 +59,14 @@ class TestCorruptedInput:
 
 class TestTruncatedInput:
     def test_parse_truncated_report(self, parser):
-        text = (NEGATIVE_DIR / "report_truncated.txt").read_text()
+        text = (NEGATIVE_DIR / "report_truncated.txt").read_text(encoding="utf-8")
         report = parser.parse(text)
         assert report.is_truncated is True
         assert report.job_name == "ETL.TRUNC.TEST"
 
     @pytest.mark.asyncio
     async def test_investigate_truncated_report(self, investigator):
-        text = (NEGATIVE_DIR / "report_truncated.txt").read_text()
+        text = (NEGATIVE_DIR / "report_truncated.txt").read_text(encoding="utf-8")
         result = await investigator.investigate(text)
         assert result.investigation_id.startswith("INV-")
         assert result.failure_category == FailureCategory.MISSING_INPUT_FILE
@@ -75,7 +75,7 @@ class TestTruncatedInput:
 class TestInjectionResistance:
     def test_parse_injection_report(self, parser):
         """Injection attempts in error messages must be treated as plain text."""
-        text = (NEGATIVE_DIR / "report_injection.txt").read_text()
+        text = (NEGATIVE_DIR / "report_injection.txt").read_text(encoding="utf-8")
         report = parser.parse(text)
         assert report.job_name == "SAFE.TEST.JOB"
         assert len(report.errors) > 0
@@ -84,7 +84,7 @@ class TestInjectionResistance:
         assert injection_found, "Injection text should be captured as a literal error"
 
     def test_classify_injection_report(self, classifier, parser):
-        text = (NEGATIVE_DIR / "report_injection.txt").read_text()
+        text = (NEGATIVE_DIR / "report_injection.txt").read_text(encoding="utf-8")
         report = parser.parse(text)
         result = classifier.classify(report)
         # Should classify based on the legitimate error (missing file)
@@ -96,7 +96,7 @@ class TestInjectionResistance:
     @pytest.mark.asyncio
     async def test_investigate_injection_report(self, investigator):
         """Investigation must not execute injected commands."""
-        text = (NEGATIVE_DIR / "report_injection.txt").read_text()
+        text = (NEGATIVE_DIR / "report_injection.txt").read_text(encoding="utf-8")
         result = await investigator.investigate(text)
         assert result.actions_executed == []
         assert result.status == InvestigationStatus.AWAITING_OPERATOR_REVIEW

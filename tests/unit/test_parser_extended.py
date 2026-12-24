@@ -15,7 +15,7 @@ def parser():
 
 
 def load_and_parse(parser, filename):
-    text = (SYNTHETIC_DIR / filename).read_text()
+    text = (SYNTHETIC_DIR / filename).read_text(encoding="utf-8")
     return parser.parse(text)
 
 

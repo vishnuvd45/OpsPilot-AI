@@ -51,7 +51,7 @@ class TestMetricsCollector:
         collector.export_json(path)
         assert path.exists()
         import json
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         assert "counters" in data
 
     def test_max_recent_cap(self, collector):

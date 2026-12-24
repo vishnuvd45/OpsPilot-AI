@@ -167,7 +167,7 @@ class TestIntegrationWithRealReports:
     """Test severity assessment through the full parse → classify → assess pipeline."""
 
     def test_missing_file_report(self, parser, classifier, assessor):
-        report_text = open("data/synthetic/report_001_missing_file.txt").read()
+        report_text = open("data/synthetic/report_001_missing_file.txt", encoding="utf-8").read()
         parsed = parser.parse(report_text)
         classification = classifier.classify(parsed)
         severity, reasons = assessor.assess(parsed, classification)
@@ -176,7 +176,7 @@ class TestIntegrationWithRealReports:
         assert len(reasons) >= 1
 
     def test_success_report(self, parser, classifier, assessor):
-        report_text = open("data/synthetic/report_007_success.txt").read()
+        report_text = open("data/synthetic/report_007_success.txt", encoding="utf-8").read()
         parsed = parser.parse(report_text)
         classification = classifier.classify(parsed)
         severity, _ = assessor.assess(parsed, classification)

@@ -13,7 +13,7 @@ def service(tmp_path):
 
 
 def _load_report(name: str) -> str:
-    return Path(f"data/synthetic/{name}").read_text()
+    return Path(f"data/synthetic/{name}").read_text(encoding="utf-8")
 
 
 class TestBatchInvestigation:
@@ -123,7 +123,7 @@ class TestPhase2Integration:
         assert len(report_files) >= 10
 
         for path in report_files:
-            report_text = Path(path).read_text()
+            report_text = Path(path).read_text(encoding="utf-8")
             result = await service.investigate(report_text)
             assert result.investigation_id
             assert result.severity != Severity.UNASSESSED or result.failure_category == FailureCategory.SUCCESS

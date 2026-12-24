@@ -164,7 +164,7 @@ class AlertManager:
     def _load(self) -> None:
         if self._path.exists():
             try:
-                with open(self._path) as f:
+                with open(self._path, encoding="utf-8") as f:
                     data = json.load(f)
                 self._alerts = data if isinstance(data, list) else []
             except (json.JSONDecodeError, OSError):
@@ -175,7 +175,7 @@ class AlertManager:
 
     def _save(self) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self._path, "w") as f:
+        with open(self._path, "w", encoding="utf-8") as f:
             json.dump(self._alerts, f, indent=2, default=str)
 
     def _is_suppressed(self, alert_type: AlertType, job_name: Optional[str], rule: AlertRule) -> bool:

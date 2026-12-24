@@ -25,7 +25,7 @@ def investigator():
 
 @pytest.mark.asyncio
 async def test_investigate_missing_file(investigator):
-    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.investigation_id.startswith("INV-")
@@ -48,7 +48,7 @@ async def test_investigate_missing_file(investigator):
 
 @pytest.mark.asyncio
 async def test_investigate_sftp_failure(investigator):
-    text = (SYNTHETIC_DIR / "report_002_sftp_failure.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_002_sftp_failure.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.failure_category == FailureCategory.SFTP_CONNECTION_FAILURE
@@ -59,7 +59,7 @@ async def test_investigate_sftp_failure(investigator):
 
 @pytest.mark.asyncio
 async def test_investigate_peoplesoft(investigator):
-    text = (SYNTHETIC_DIR / "report_003_peoplesoft_ae.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_003_peoplesoft_ae.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     assert result.failure_category == FailureCategory.PEOPLESOFT_AE_FAILURE
@@ -69,7 +69,7 @@ async def test_investigate_peoplesoft(investigator):
 
 @pytest.mark.asyncio
 async def test_evidence_has_valid_ids(investigator):
-    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     evidence_ids = {e.id for e in result.evidence}
@@ -87,7 +87,7 @@ async def test_evidence_has_valid_ids(investigator):
 @pytest.mark.asyncio
 async def test_no_actions_executed(investigator):
     """Phase 1 must never execute automated actions."""
-    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
     assert result.actions_executed == []
 
@@ -95,7 +95,7 @@ async def test_no_actions_executed(investigator):
 @pytest.mark.asyncio
 async def test_schema_validation(investigator):
     """Output must conform to the Pydantic schema."""
-    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text()
+    text = (SYNTHETIC_DIR / "report_001_missing_file.txt").read_text(encoding="utf-8")
     result = await investigator.investigate(text)
 
     # Re-validate from JSON roundtrip
